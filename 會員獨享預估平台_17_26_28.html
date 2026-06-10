@@ -1,0 +1,3527 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>會員獨享預估平台 v17.26</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:15px}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:#888;margin-top:2px}
+.conn-area{display:flex;align-items:center;gap:6px;font-size:12px;color:#888}
+.dot{width:8px;height:8px;border-radius:50%;background:#ccc}
+.dot-green{background:#3B6D11}.dot-red{background:#A32D2D}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:192px;background:#fff;border-right:1px solid #e5e5e5;padding:12px 0;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;transition:width 0.2s,padding 0.2s}
+.sidebar.collapsed{width:0;padding:0;overflow:hidden;border-right:none}
+.nav-item{padding:9px 20px;font-size:14px;color:#555;cursor:pointer;border-left:2px solid transparent;white-space:nowrap}
+.nav-item:hover{background:#f8f8f8;color:#1a1a1a}
+.nav-item.active{color:#1a1a1a;font-weight:500;border-left-color:#1a1a1a;background:#f5f5f3}
+.nav-section{padding:14px 20px 5px;font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}
+.sidebar-toggle{position:sticky;top:56px;z-index:150;width:24px;flex-shrink:0;display:flex;align-items:flex-start;padding-top:12px}
+.toggle-btn{width:24px;height:48px;background:#fff;border:1px solid #e5e5e5;border-left:none;border-radius:0 6px 6px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;writing-mode:horizontal-tb}
+.toggle-btn:hover{background:#f5f5f5;color:#1a1a1a}
+.main{flex:1;padding:20px;min-width:0;overflow:hidden}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:20px;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:500;margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+label{font-size:12px;color:#666;font-weight:500}
+input,select,textarea{padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;background:#fff;color:#1a1a1a;width:100%;outline:none;transition:border 0.15s}
+input:focus,select:focus,textarea:focus{border-color:#555;box-shadow:0 0 0 2px rgba(0,0,0,0.06)}
+input[readonly]{background:#f8f8f8;color:#888}
+.btn{padding:8px 16px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#1a1a1a;transition:all 0.15s}
+.btn:hover{background:#f5f5f5}.btn:focus{outline:2px solid #888;outline-offset:2px}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn-primary:hover{background:#333}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:#fff;color:#A32D2D;border-color:#F7C1C1}
+.btn-danger:hover{background:#FCEBEB}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.metric{background:#f8f8f8;border-radius:8px;padding:14px;text-align:center}
+.metric-val{font-size:22px;font-weight:500}.metric-label{font-size:11px;color:#888;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;border-bottom:1px solid #eee;font-weight:500;font-size:12px;color:#888;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f0f0f0;color:#1a1a1a}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}.badge-yellow{background:#FAEEDA;color:#854F0B}
+.badge-blue{background:#E6F1FB;color:#185FA5}.badge-red{background:#FCEBEB;color:#A32D2D}
+.alert{padding:11px 14px;border-radius:7px;font-size:13px;margin-bottom:12px;line-height:1.5}
+.alert-yellow{background:#FAEEDA;color:#854F0B;border:1px solid #FAC775}
+.alert-blue{background:#E6F1FB;color:#185FA5;border:1px solid #B5D4F4}
+.alert-green{background:#EAF3DE;color:#3B6D11;border:1px solid #C0DD97}
+.alert-red{background:#FCEBEB;color:#A32D2D;border:1px solid #F7C1C1}
+.section-label{font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.anomaly-card{border:1px solid #FAC775;border-radius:8px;padding:14px;margin-bottom:10px;background:#FAEEDA}
+.loading{text-align:center;padding:2rem;color:#aaa;font-size:14px}
+.holiday-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;margin:2px 3px 2px 0;background:#E6F1FB;color:#185FA5}
+.tabs{display:flex;gap:4px;margin-bottom:16px}
+.tab{padding:6px 14px;border:1px solid #ddd;border-radius:6px;font-size:13px;cursor:pointer;color:#666;background:#fff}
+.tab.active{background:#f0f0f0;color:#1a1a1a;font-weight:500}
+/* 批次輸入表格 */
+.batch-table{width:100%;border-collapse:collapse;font-size:13px}
+.batch-table th{padding:8px 8px;border-bottom:2px solid #eee;font-weight:500;font-size:12px;color:#888;text-align:left;white-space:nowrap}
+.batch-table td{padding:4px 4px;border-bottom:1px solid #f5f5f5;vertical-align:middle}
+.batch-table tr:focus-within td{background:#f8f8ff}
+.batch-table input{padding:5px 7px;border:1px solid #eee;border-radius:4px;font-size:13px;width:100%;background:#fff}
+.batch-table input:focus{border-color:#888;background:#fff;outline:none}
+.batch-table select{padding:5px 4px;border:1px solid #eee;border-radius:4px;font-size:12px;width:100%}
+.batch-table .ro{background:#f8f8f8;color:#888}
+/* 預估結果：凍結表頭 */
+.result-group{margin-bottom:24px;border:1px solid #eee;border-radius:8px;overflow:hidden}
+.result-group-header{background:#f8f8f8;padding:10px 14px;font-weight:500;font-size:14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.result-scroll{overflow-x:auto;max-height:62vh;overflow-y:auto}
+.result-table{border-collapse:collapse;font-size:12px;width:max-content;min-width:100%}
+.result-table th{padding:6px 5px;background:#f8f8f8;border-bottom:2px solid #ddd;font-weight:500;font-size:11px;color:#888;white-space:nowrap;position:sticky;top:0;z-index:10}
+.result-table td{padding:6px 5px;border-bottom:1px solid #f0f0f0;white-space:nowrap;vertical-align:middle}
+.result-table tr:hover td{background:#fafafa}
+.result-table .col-item{position:sticky;left:0;z-index:5;background:#fff;border-right:1px solid #eee;width:120px;min-width:120px;max-width:120px;white-space:normal;font-weight:500;font-size:11px}
+.result-table th.col-item{z-index:15;background:#f8f8f8}
+.result-table tr:hover .col-item{background:#fafafa}
+.result-table .col-num{text-align:right;width:36px;min-width:36px;padding:6px 3px}
+.result-table .col-total{text-align:right;font-weight:500;width:52px;min-width:52px;background:#f8fff8;border-left:2px solid #ddd;padding:6px 4px}
+.result-table .col-last{text-align:right;width:56px;min-width:56px;color:#888;border-left:1px solid #eee;padding:6px 4px}
+.result-table .col-diff-ok{color:#3B6D11;font-size:10px;text-align:right}
+.result-table .col-diff-warn{color:#854F0B;font-size:10px;text-align:right}
+.result-table .col-diff-bad{color:#A32D2D;font-size:10px;text-align:right}
+.result-table .total-row td{font-weight:500;background:#f4f4f4;border-top:2px solid #ddd}
+.result-table .total-row .col-item{background:#f4f4f4}
+.editable-total{cursor:pointer;border-bottom:1px dashed #bbb;padding:1px 3px;border-radius:2px;display:inline-block;min-width:36px;text-align:right}
+.editable-total:hover{background:#fff3cd;border-bottom-color:#888}
+.editable-total.editing{outline:2px solid #1a1a1a;background:#fff;border-bottom:none;border-radius:3px}
+.disc-warn{color:#A32D2D;font-size:11px;font-weight:500}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div><div class="topbar-title">會員獨享預估平台</div><div class="topbar-sub">三通路銷售預估系統</div></div>
+  <div class="conn-area"><div class="dot" id="conn-dot"></div><span id="conn-status">連線中...</span></div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar">
+    <div class="nav-section">預估作業</div>
+    <div class="nav-item active" onclick="showPage('predict',this)">批次預估</div>
+    <div class="nav-item" onclick="showPage('feedback',this)">回饋實際銷量</div>
+    <div class="nav-item" onclick="showPage('anomalies',this)">異常檢視 <span id="anomaly-badge" style="display:none;background:#A32D2D;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:4px">0</span></div>
+    <div class="nav-section">資料查詢</div>
+    <div class="nav-item" onclick="showPage('predictions',this)">預估紀錄查詢</div>
+    <div class="nav-item" onclick="showPage('history',this)">歷史銷售查詢</div>
+    <div class="nav-item" onclick="showPage('calendar',this)">假日行事曆</div>
+    <div class="nav-section">AI 助理</div>
+    <div class="nav-item" onclick="showPage('ai',this)">💬 AI 助理</div>
+    <div class="nav-section">系統管理</div>
+    <div class="nav-item" onclick="showPage('events',this)">特殊事件紀錄</div>
+    <div class="nav-item" onclick="showPage('settings',this)">設定</div>
+  </div>
+  <div class="sidebar-toggle">
+    <div class="toggle-btn" id="toggle-btn" onclick="toggleSidebar()" title="收合選單">◀</div>
+  </div>
+
+  <div class="main">
+
+    <!-- 批次預估 -->
+    <div id="page-predict" class="page active">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-title" style="margin:0">批次品項輸入</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label class="btn btn-sm" style="cursor:pointer">匯入活動Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importExcel(this)"></label>
+            <button class="btn btn-sm btn-primary" onclick="addRow()">＋ 新增品項</button>
+          </div>
+        </div>
+        <div class="alert alert-blue" style="font-size:12px">支援匯入公司活動管理Excel（品名D欄、單品料號F欄、原價J欄、特價K欄、開始日期T欄、結束日期U欄）。匯入後可逐筆調整。鍵盤操作：方向鍵移動欄位，Enter往下移動。</div>
+        <div style="overflow-x:auto">
+          <table class="batch-table" id="batch-table">
+            <thead><tr>
+              <th style="width:36px">#</th>
+              <th style="min-width:130px">品項名稱</th>
+              <th style="width:120px">料號</th>
+              <th style="width:90px">活動開始</th>
+              <th style="width:90px">活動結束</th>
+              <th style="width:70px">原價</th>
+              <th style="width:70px">優惠價</th>
+              <th style="width:60px">折扣比</th>
+              <th style="width:90px">活動類型</th>
+              <th style="width:36px"></th>
+            </tr></thead>
+            <tbody id="batch-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="runBatchPrediction()">產生全部預估</button>
+          <button class="btn" onclick="clearBatch()">清除全部</button>
+        </div>
+      </div>
+
+      <div id="batch-results" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:15px;font-weight:500">預估結果</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-primary" onclick="exportResults()">匯出CSV</button>
+            <button class="btn btn-sm" onclick="saveAllPredictions()">全部儲存到資料庫</button>
+          </div>
+        </div>
+        <div id="results-container"></div>
+      </div>
+    </div>
+
+    <!-- 回饋實際銷量 -->
+    <div id="page-feedback" class="page">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-title" style="margin:0">回饋實際銷量</div>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer">
+            匯入實際銷量Excel
+            <input type="file" accept=".xlsx,.xls" style="display:none" onchange="importActualsExcel(this)">
+          </label>
+        </div>
+        <div class="alert alert-blue" style="font-size:12px">
+          匯入格式與歷史資料相同（年份、活動區間、料號、品項、原價、優惠價、折扣比、東門…新莊、總計）。<br>
+          有對應預估紀錄 → 建立回饋並自動偵測異常。無對應預估 → 直接補入歷史資料庫。
+        </div>
+        <div id="import-actuals-log" style="display:none;margin-bottom:12px"></div>
+        <div style="margin-bottom:8px;font-size:13px;font-weight:500;color:var(--color-text-secondary)">待回饋的已儲存預估</div>
+        <div id="feedback-list"><div class="loading">載入中...</div></div>
+      </div>
+      <div id="feedback-form" style="display:none">
+        <div class="card">
+          <div class="card-title" id="feedback-title">輸入實際銷量</div>
+          <div id="feedback-stores"></div>
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="submitFeedback()">送出回饋</button>
+            <button class="btn" onclick="document.getElementById('feedback-form').style.display='none'">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 異常檢視 -->
+    <div id="page-anomalies" class="page">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="card-title" style="margin:0">待確認異常清單</div>
+            <span id="anomaly-item-count" style="font-size:12px;color:#888"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span id="anomaly-last-update" style="font-size:11px;color:#aaa"></span>
+            <button class="btn btn-sm" onclick="loadAnomalies()">↻ 刷新</button>
+          </div>
+        </div>
+        <div class="alert alert-yellow" style="line-height:1.7">
+          以下品項的實際銷量與預估偏差超過閾值，<strong>請為每個品項選擇一個原因</strong>，選完後自動消失。<br>
+          <span style="font-size:12px;color:#666">
+            • 外部特殊原因（颱風/缺貨/爆紅/食安）→ 這筆資料<strong>排除學習</strong>，不影響下次預估基準<br>
+            • 正常、系統自動分析 → 這筆資料<strong>納入學習</strong>，系統自動找出偏差原因並修正下次預估
+          </span>
+        </div>
+        <div id="anomaly-list"><div class="loading">載入中...</div></div>
+      </div>
+    </div>
+
+    <!-- 預估紀錄查詢 -->
+    <div id="page-predictions" class="page">
+      <div class="card">
+        <div class="card-title">預估紀錄查詢</div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end">
+          <div class="form-group" style="flex:1;min-width:180px">
+            <label>品項名稱或料號</label>
+            <input type="text" id="pr-search" placeholder="輸入關鍵字（空白=全部）" onkeydown="if(event.key==='Enter')searchPredictions()">
+          </div>
+          <div class="form-group">
+            <label>年份</label>
+            <select id="pr-year">
+              <option value="">全部</option>
+              <option>2024</option><option>2025</option><option selected>2026</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>狀態</label>
+            <select id="pr-status">
+              <option value="">全部</option>
+              <option value="pending">待回饋</option>
+              <option value="done">已回饋</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="searchPredictions()">搜尋</button>
+        </div>
+        <div id="pred-result"><div class="loading">點擊搜尋或直接按 Enter</div></div>
+      </div>
+    </div>
+
+    <!-- 歷史銷售查詢 -->
+    <div id="page-history" class="page">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-title" style="margin:0">歷史銷售查詢</div>
+          <div class="tabs" style="margin:0">
+            <div class="tab active" id="htab-item" onclick="switchHistoryTab('item',this)">品項視角</div>
+            <div class="tab" id="htab-period" onclick="switchHistoryTab('period',this)">區間視角</div>
+          </div>
+        </div>
+
+        <!-- 品項視角 -->
+        <div id="hview-item">
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end">
+            <div class="form-group" style="flex:1;min-width:180px">
+              <label>品項名稱或料號</label>
+              <input type="text" id="h-search" placeholder="輸入關鍵字..." onkeydown="if(event.key==='Enter')searchHistory()">
+            </div>
+            <div class="form-group">
+              <label>年份</label>
+              <select id="h-year">
+                <option value="">全部</option>
+                <option>2023</option>
+                <option>2024</option><option>2025</option><option>2026</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="searchHistory()">搜尋</button>
+          </div>
+          <div id="history-result"><div class="loading">輸入關鍵字後按搜尋</div></div>
+        </div>
+
+        <!-- 區間視角 -->
+        <div id="hview-period" style="display:none">
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end">
+            <div class="form-group">
+              <label>年份</label>
+              <select id="hp-year">
+                <option>2024</option><option>2025</option><option selected>2026</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1;min-width:180px">
+              <label>活動區間（例如 4/6-4/12）</label>
+              <input type="text" id="hp-period" placeholder="例：4/6-4/12" onkeydown="if(event.key==='Enter')searchHistoryByPeriod()">
+            </div>
+            <button class="btn btn-primary" onclick="searchHistoryByPeriod()">搜尋</button>
+          </div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:10px">或從最近的活動區間快速選取：</div>
+          <div id="hp-recent-periods" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+            <div class="loading" style="font-size:12px">載入中...</div>
+          </div>
+          <div id="history-period-result"><div class="loading">選擇或輸入活動區間後搜尋</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 假日行事曆 -->
+    <div id="page-calendar" class="page">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-title" style="margin:0">假日行事曆</div>
+          <button class="btn btn-primary btn-sm" onclick="syncHolidays()">同步政府假日資料</button>
+        </div>
+        <div class="tabs">
+          <div class="tab active" onclick="calTab('upcoming',this)">即將到來</div>
+          <div class="tab" onclick="calTab('month',this)">本月</div>
+        </div>
+        <div id="calendar-content"><div class="loading">載入中...</div></div>
+      </div>
+    </div>
+
+    <!-- 特殊事件 -->
+    <div id="page-events" class="page">
+      <div class="card">
+        <div class="card-title">新增特殊事件紀錄</div>
+        <div class="form-row">
+          <div class="form-group"><label>日期</label><input type="date" id="ev-date"></div>
+          <div class="form-group"><label>事件類型</label>
+            <select id="ev-type">
+              <option value="typhoon">颱風停班停課</option>
+              <option value="promo">全店促銷</option>
+              <option value="viral">品項爆紅</option>
+              <option value="shortage">缺貨/供應異常</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>事件名稱</label><input type="text" id="ev-name" placeholder="例：凱米颱風"></div>
+          <div class="form-group"><label>影響門市</label><input type="text" id="ev-stores" placeholder="全部 或指定門市名稱"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px"><label>說明</label><textarea id="ev-note" rows="2" placeholder="描述對銷售的影響..."></textarea></div>
+        <button class="btn btn-primary" onclick="addEvent()">新增事件紀錄</button>
+        <div id="ev-msg" style="margin-top:8px;font-size:13px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">事件紀錄列表</div>
+        <div id="events-list"><div class="loading">載入中...</div></div>
+      </div>
+    </div>
+
+    <!-- 設定 -->
+    <div id="page-settings" class="page">
+      <div class="card">
+        <div class="card-title">系統設定</div>
+        <div class="form-group" style="margin-bottom:4px">
+          <label>異常偏差閾值（%）</label>
+          <input type="number" id="cfg-threshold" value="40" min="10" max="100">
+          <div style="font-size:11px;color:#aaa;margin-top:3px">單店實際銷量與預估偏差超過此值才標為異常。預設40%。</div>
+        </div>
+        <div class="form-group" style="margin-bottom:4px">
+          <label>異常最低觸發量（件）</label>
+          <input type="number" id="cfg-min-qty" value="20" min="5" max="100">
+          <div style="font-size:11px;color:#aaa;margin-top:3px">單店預估低於此值不偵測異常（避免小量門市誤報）。預設20件。</div>
+        </div>
+        <div class="form-group" style="margin-bottom:4px">
+          <label>普遍性異常門檻（家）</label>
+          <input type="number" id="cfg-global-threshold" value="3" min="2" max="10">
+          <div style="font-size:11px;color:#aaa;margin-top:3px">異常門市數達此值即合併為普遍性異常，一次處理。預設3家。</div>
+        </div>
+        <div class="form-group" style="margin-bottom:4px">
+          <label>整體年度成長率假設（%）</label>
+          <input type="number" id="cfg-growth" value="0">
+        </div>
+        <div class="form-group" style="margin-bottom:4px">
+          <label>快閃活動加乘係數</label>
+          <input type="number" id="cfg-flash" value="2.00" step="0.05">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>樂觀備貨係數</label>
+          <input type="number" id="cfg-optimism" value="1.10" step="0.05" min="1.00" max="1.50">
+          <div style="font-size:11px;color:#aaa;margin-top:3px">預估結果統一上調此倍數（預設1.10 = +10%），補償備貨不足風險。設為1.00則關閉。</div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">儲存設定</button>
+        <div id="cfg-msg" style="margin-top:8px;font-size:13px;color:#3B6D11"></div>
+      </div>
+
+      <!-- AI 交接報告 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="card-title" style="margin-bottom:0">AI 交接報告</div>
+          <button class="btn btn-primary" onclick="exportHandover()">📋 產出交接報告</button>
+        </div>
+        <div style="font-size:12px;color:#666;line-height:1.7;margin-bottom:8px">
+          每次找 Claude 優化時，點此產出報告並上傳，Claude 就能立即了解：<br>
+          • 所有已儲存的預估與實際銷量對照<br>
+          • 異常原因與備註（你在異常頁面填寫的）<br>
+          • 人工調整紀錄<br>
+          • 目前的學習係數
+        </div>
+        <div id="handover-msg" style="font-size:12px;color:#375623"></div>
+      </div>
+
+      <!-- 智慧學習模型 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0">智慧學習模型</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="trainModel()" id="train-btn">🔄 重新訓練</button>
+            <button class="btn btn-sm" onclick="loadModelParams()">↻ 重新載入</button>
+            <button class="btn btn-sm" onclick="runHealthCheck()" id="health-btn">🩺 資料健檢</button>
+          </div>
+        </div>
+        <div id="model-status" class="alert alert-blue" style="margin-bottom:12px;font-size:13px">載入中...</div>
+        <div id="health-check-result" style="display:none;margin-bottom:12px;font-size:13px"></div>
+        <div id="model-params-display"></div>
+        <div style="margin-top:10px;font-size:12px;color:#aaa">
+          💡 每次回饋實際銷量後點「重新訓練」，系統會從所有歷史資料自動計算各變因係數，預估引擎下次自動套用。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">門市資料</div>
+        <table><thead><tr><th>門市</th><th>開幕時間</th><th>批次</th><th>狀態</th></tr></thead>
+        <tbody id="store-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+    <!-- 人工調整洞察詢問 Modal -->
+    <div id="human-insight-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:12px;padding:28px;max-width:520px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.18)">
+        <div style="font-size:16px;font-weight:500;color:#1F4E79;margin-bottom:6px">🎯 你的判斷比系統更準！</div>
+        <div id="insight-summary" style="font-size:13px;color:#555;margin-bottom:16px;line-height:1.6"></div>
+        <div style="font-size:13px;font-weight:500;color:#333;margin-bottom:8px">你當時調整的考量是？（可多選）</div>
+        <div id="insight-reasons" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="season"> 季節判斷</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="competition"> 競爭品項</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="market"> 市場資訊</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="trend"> 品項趨勢</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="holiday"> 假日/節慶</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="price"> 價格感受</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="experience"> 直覺經驗</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="other"> 其他</label>
+        </div>
+        <div style="font-size:13px;font-weight:500;color:#333;margin-bottom:6px">補充說明（選填）</div>
+        <textarea id="insight-note" rows="3" placeholder="例如：當時知道同期有另一個品項在特賣，所以調低..." style="width:100%;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:13px;resize:vertical;margin-bottom:16px"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" onclick="dismissInsight()">略過</button>
+          <button class="btn btn-primary" onclick="saveInsight()">儲存洞察</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- AI 助理 -->
+    <div id="page-ai" class="page">
+      <div class="card" style="height:calc(100vh - 140px);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="card-title" style="margin:0">💬 AI 助理</div>
+          <button class="btn btn-sm" onclick="clearAiChat()" style="font-size:12px">清除對話</button>
+        </div>
+        <div class="alert alert-blue" style="font-size:12px;margin-bottom:12px">
+          可以問我：系統操作、品項預估說明、歷史銷量查詢、預估結果解讀等問題。
+        </div>
+        <!-- 對話記錄 -->
+        <div id="ai-messages" style="flex:1;overflow-y:auto;padding:4px 0;display:flex;flex-direction:column;gap:12px"></div>
+        <!-- 輸入區 -->
+        <div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee">
+          <textarea id="ai-input" placeholder="輸入問題，按 Enter 送出（Shift+Enter 換行）..."
+            style="flex:1;resize:none;height:72px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit"
+            onkeydown="handleAiKey(event)"></textarea>
+          <button class="btn btn-primary" onclick="sendAiMessage()" id="ai-send-btn" style="align-self:flex-end;height:40px;padding:0 20px">送出</button>
+        </div>
+        <div id="ai-status" style="font-size:11px;color:#aaa;margin-top:4px;height:14px"></div>
+      </div>
+    </div>
+
+</div>
+
+<script>
+const SB_URL='https://hzstrvldbdhjnfcvajuj.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6c3RydmxkYmRoam5mY3ZhanVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MDUzMTMsImV4cCI6MjA5MTM4MTMxM30.JZdeMtZxhZkjVe4PIq6KQ1bBILh0cXL35yVWqZ3MnFM';
+
+const STORES=['東門','延吉','士東','信誼','星雲','民生','北新','Sogo','明水','新埔','永春','公館','中和','木柵','忠孝','圓山','中央','新莊'];
+const SCOLS=['store_dongmen','store_yanji','store_shidong','store_xinyi','store_xingyun','store_minsheng','store_beixin','store_sogo','store_mingshui','store_xinpu','store_yongchun','store_gongguan','store_zhonghe','store_muzha','store_zhongxiao','store_yuanshan','store_zhongyang','store_xinzhuang'];
+const PCOLS=['pred_dongmen','pred_yanji','pred_shidong','pred_xinyi','pred_xingyun','pred_minsheng','pred_beixin','pred_sogo','pred_mingshui','pred_xinpu','pred_yongchun','pred_gongguan','pred_zhonghe','pred_muzha','pred_zhongxiao','pred_yuanshan','pred_zhongyang','pred_xinzhuang'];
+const ACOLS=['actual_dongmen','actual_yanji','actual_shidong','actual_xinyi','actual_xingyun','actual_minsheng','actual_beixin','actual_sogo','actual_mingshui','actual_xinpu','actual_yongchun','actual_gongguan','actual_zhonghe','actual_muzha','actual_zhongxiao','actual_yuanshan','actual_zhongyang','actual_xinzhuang'];
+// ★ 三通路
+const CHANNELS=['客服','網路','零售'];
+const CH_SCOLS=['ch_cs','ch_web','ch_retail'];
+const CH_PCOLS=['pred_cs','pred_web','pred_retail'];
+const CH_ACOLS=['actual_cs','actual_web','actual_retail'];
+
+// ══════════════════════════════════════════
+// ★ 共用語意解析函數（品名正規化、多件判讀、等效量）
+// ══════════════════════════════════════════
+
+// 別名對照表（放山→放養等系統性改名）
+const NAME_ALIASES = [
+  ['放山古早雞','放養古早雞'],
+  ['放山雞','放養雞'],
+  ['放山','放養'],
+  ['紹興放山醉雞','紹興放養醉雞'],
+];
+
+// SEPARATE_SKU：不同規格/不同產品，不互相參考
+const SEPARATE_SKUS = [
+  ['FEA1896TWCA','FEA1897TWCA'],
+  ['MAC0036ABCM','MAC0074ABCM'],
+  ['FEB1068JPCA','FEB1054JPCB'],
+  ['UAA2837C','UAA3722C'],  // 石老(中) vs 石老
+];
+function isSeparateSKU(a,b){
+  return SEPARATE_SKUS.some(g=>g.includes(a)&&g.includes(b)&&a!==b);
+}
+
+// 特殊品項例外清單（外觀像多件，實為內容物或大箱規格）
+const SINGLE_UNIT_ITEMS = [
+  '黑蜆精',            // 7入=一盒7包
+  '土豆麵筋三入組',      // 3罐組合=1件
+  '古早味醃排骨肉',      // 2片入=一包2片
+];
+
+// 備貨說明關鍵詞（清洗品名用）
+const STOCK_PATTERNS = [
+  /限量\d+[份包盒瓶罐入個]/g,
+  /可供量[=＝：:＝]\s*\d+/g,
+  /可供量\s*\d+/g,
+  /可供上限[=＝：:\s]*\d+/g,
+  /備貨量[^，,。\n]*/g,
+  /MOQ\s*\d+[^\s，,。\n]*/gi,
+  /供料上限[^，,。\n]*/g,
+  /原料上限[^，,。\n]*/g,
+  /原料肉可供量[^，,。\n]*/g,
+  /近允庫存[^，,。\n]*/g,
+  /庫存去化[^，,。\n]*/g,
+  /效期\d+個月/g,
+  /一單/g,
+  /預估呆滯[^，,。\n]*/g,
+  /已生產\d+[^，,。\n]*/g,
+  /售完為止/g,
+  /上限[=＝]\d+/g,
+  /\(依原料可供量[^）)]*[）)]/g,
+  /（依原料可供量[^）)]*）/g,
+];
+
+// 品名正規化
+// 品名正規化：去備貨說明、別名轉換、去空白
+function normalizeName(name) {
+  let n = String(name||'').trim();
+  // 去換行
+  n = n.replace(/[\r\n].*/g, '');  // 去換行及後續文字
+  // 去括號內備貨說明
+  for(const pat of STOCK_PATTERNS) n = n.replace(pat, '');
+  // 去括號/說明
+  n = n.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'');
+  // 別名轉換
+  for(const [old,nw] of NAME_ALIASES) n = n.replace(new RegExp(old,'g'), nw);
+  // 去前綴（聯名-、關連性銷售-）
+  n = n.replace(/^[^-–－]+[-–－]/,'').replace(/^關連性銷售[-－]/,'').replace(/^關聯性銷售[-－]/,'');
+  // 去狀態詞
+  for(const w of ['冷凍','冷藏','新鮮','現撈','活凍','熟凍','日曬','生醃']) n = n.replace(new RegExp(w,'g'),'');
+  // 去空白
+  n = n.replace(/\s+/g,'').trim();
+  return n;
+}
+
+// 核心品名：在正規化基礎上再去多件標記，取得可跨料號比對的核心
+const MULTI_UNIT_RE = /([二三四五六七八九十百\d]+)(入|包|盒|個|瓶|罐|袋)[組優惠更特價]?/g;
+const ZH_TO_NUM = {二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,百:100};
+
+function coreItemName(name) {
+  let n = normalizeName(name);
+  // 去多件標記
+  n = n.replace(MULTI_UNIT_RE,'').replace(/買一送一/g,'').replace(/更優惠/g,'');
+  // 去「送XX」贈品說明
+  n = n.replace(/送[^\s，,。]{2,}/g,'');
+  // 去空括號
+  n = n.replace(/[（(]\s*[）)]/g,'').trim();
+  return n;
+}
+
+// 多件判讀：回傳 {isMulti, units}
+function parseMultiUnit(name) {
+  const n = String(name||'');
+  
+  // 1. 特殊例外：特定品項名稱 → 單件
+  if(SINGLE_UNIT_ITEMS.some(s=>n.includes(s))) return {isMulti:false, units:1};
+  
+  // 2. 備貨說明數字 → 不是多件（先清洗掉再判斷）
+  let cleaned = n;
+  for(const pat of STOCK_PATTERNS) cleaned = cleaned.replace(pat,'');
+  
+  // 3. 禽類部位+入 → 內容物，非多件
+  if(/[翅腿翼爪胸]/u.test(n) && /[二三四五六七八九十\d]入/.test(n)) return {isMulti:false, units:1};
+  
+  // 4. 片入/顆/粒 → 內容物
+  if(/\d+片入/.test(n) || /\d+[顆粒]/u.test(n)) return {isMulti:false, units:1};
+  
+  // 5. 效期X個月的X → 排除
+  cleaned = cleaned.replace(/效期\d+個月/g,'');
+  
+  // 6. 買一送一
+  if(cleaned.includes('買一送一')) return {isMulti:true, units:2};
+  
+  // 7. 一般多件
+  MULTI_UNIT_RE.lastIndex = 0;
+  const m = MULTI_UNIT_RE.exec(cleaned);
+  if(m) {
+    const qStr = m[1];
+    const qty = ZH_TO_NUM[qStr] || (isNaN(parseInt(qStr)) ? 1 : parseInt(qStr));
+    if(qty >= 2) return {isMulti:true, units:qty};
+  }
+  
+  return {isMulti:false, units:1};
+}
+
+// 四層比對邏輯：回傳 {refs, level}
+// L1: 料號精確比對
+// L2: 正規化品名完全相符（處理換料號）
+// L3: 核心品名部分比對 + 原價/售價確認
+// L4: 無歷史
+function matchRefs(targetSku, targetItem, targetSale, targetOrig, pool, targetSkuAlt) {
+  // targetSku: 主要料號（批次預估輸入的料號）
+  // targetSkuAlt: 備援料號（另一欄）
+  const ts  = String(targetSku||'').trim();
+  const tsb = String(targetSkuAlt||'').trim();  // 備援料號
+  const normTarget = normalizeName(targetItem);
+  const coreTarget = coreItemName(targetItem);
+
+  // L1: 料號精確比對（D欄或E欄任一命中即算L1）
+  if(ts || tsb) {
+    const L1 = pool.filter(r=>{
+      if(r.exclude_learning) return false;  // ★ 排除主題週
+      const rd  = String(r.sku_d||r.sku||'').trim();   // 歷史資料D欄
+      const re_ = String(r.sku_e||'').trim();           // 歷史資料E欄
+      // 與黑名單比對（用主要料號）
+      if(ts && rd && isSeparateSKU(ts,rd)) return false;
+      if(ts && re_ && isSeparateSKU(ts,re_)) return false;
+      // 任一欄位命中
+      const matchD = (ts  && rd  && rd  === ts ) ||
+                     (ts  && re_ && re_ === ts ) ||
+                     (tsb && rd  && rd  === tsb) ||
+                     (tsb && re_ && re_ === tsb);
+      return matchD;
+    });
+    if(L1.length > 0) return {refs:L1, level:'L1'};
+  }
+
+  // L2: 正規化品名完全相符 + 售價差<20%
+  const L2 = pool.filter(r=>{
+    if(ts && String(r.sku||'').trim() && isSeparateSKU(ts,String(r.sku||'').trim())) return false;
+    if(r.exclude_learning) return false;
+    if(normalizeName(r.item_name) !== normTarget) return false;
+    const rSale = parseFloat(r.sale_price)||0;
+    if(targetSale>0 && rSale>0 && Math.abs(rSale-targetSale)/targetSale > 0.20) return false;
+    return true;
+  });
+  if(L2.length > 0) return {refs:L2, level:'L2'};
+
+  // L3: 核心品名包含比對（≥4字）+ 原價差<25% + 售價差<20%
+  // ★ 改用後半段比對，避免「澎湖現撈」「澎湖野生」等地名前綴誤命中
+  if(coreTarget.length >= 4) {
+    // 取核心品名的後半段（去掉前4字的地名/狀態前綴）
+    const suffixLen = Math.min(4, Math.floor(coreTarget.length / 2));
+    const targetSuffix = coreTarget.substring(coreTarget.length - suffixLen);
+    const targetPrefix = coreTarget.substring(0, 4);
+    const L3 = pool.filter(r=>{
+      if(ts && String(r.sku||'').trim() && isSeparateSKU(ts,String(r.sku||'').trim())) return false;
+      if(r.exclude_learning) return false;
+      const coreRef = coreItemName(r.item_name);
+      if(coreRef.length < 3) return false;
+      // 必須前綴或後綴都吻合，不能只靠前4字
+      const prefixMatch = coreRef.includes(targetPrefix) && coreTarget.includes(coreRef.substring(0,4));
+      const suffixMatch = coreRef.includes(targetSuffix) && targetSuffix.length >= 3;
+      if(!prefixMatch && !suffixMatch) return false;
+      // 額外確認：避免地名誤命中（「澎湖」「台灣」開頭但後面完全不同）
+      const GEO_PREFIXES = ['澎湖','台灣','日本','美國','澳洲','韓國','紐西蘭','挪威'];
+      const hasGeo = GEO_PREFIXES.some(g=>coreTarget.startsWith(g));
+      if(hasGeo && prefixMatch && !suffixMatch) return false;  // 地名開頭只靠前綴不夠
+      const rSale = parseFloat(r.sale_price)||0;
+      const rOrig = parseFloat(r.original_price)||0;
+      if(targetSale>0 && rSale>0 && Math.abs(rSale-targetSale)/targetSale > 0.20) return false;
+      if(targetOrig>0 && rOrig>0 && Math.abs(rOrig-targetOrig)/targetOrig > 0.25) return false;
+      return true;
+    });
+    if(L3.length > 0) return {refs:L3, level:'L3'};
+  }
+
+  return {refs:[], level:'L4'};
+}
+
+// 等效單品量：把多件促銷的銷量換算為單件等效量
+function toEquivTotal(record) {
+  const {isMulti, units} = parseMultiUnit(record.item_name||'');
+  const rawTotal = parseFloat(record.total)||0;
+  return isMulti ? rawTotal * units : rawTotal;
+}
+
+// ══════════════════════════════════════════
+// 結束共用語意解析函數
+// ══════════════════════════════════════════
+
+const STORE_OPEN={東門:'2018-06',延吉:'2018-06',士東:'2018-06',信誼:'2018-06',星雲:'2018-06',民生:'2018-06',北新:'2019-04',Sogo:'2019-06',明水:'2020-03',新埔:'2020-07',永春:'2020-08',公館:'2020-10',中和:'2021-08',木柵:'2022-02',忠孝:'2022-05',圓山:'2022-08',中央:'2024-12',新莊:'2025-02'};
+const STORE_BATCH={東門:'第1批',延吉:'第1批',士東:'第1批',信誼:'第1批',星雲:'第1批',民生:'第1批',北新:'第2批',Sogo:'第2批',明水:'第3批',新埔:'第3批',永春:'第3批',公館:'第3批',中和:'第4批',木柵:'第5批',忠孝:'第5批',圓山:'第5批',中央:'第6批',新莊:'第6批'};
+const NEW_STORES=['中央','新莊'];
+const YOUNG_STORES=['木柵','忠孝','圓山'];
+
+let batchRows=[];
+let batchResults=[];
+let currentFeedbackId=null;
+let settings={threshold:40,minQty:20,globalThreshold:3,growth:1.0,flash:2.00,optimism:1.10};
+
+async function sb(path,opts={}){
+  const r=await fetch(`${SB_URL}/rest/v1${path}`,{...opts,headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:opts.prefer||'return=representation',...opts.headers}});
+  if(!r.ok)throw new Error(await r.text());
+  return r.json().catch(()=>[]);
+}
+
+async function checkConn(){
+  try{await sb('/sales_history?select=id&limit=1');document.getElementById('conn-dot').className='dot dot-green';document.getElementById('conn-status').textContent='已連線';}
+  catch(e){document.getElementById('conn-dot').className='dot dot-red';document.getElementById('conn-status').textContent='連線失敗';}
+}
+
+
+// ══════════════════════════════════════════
+// AI 助理
+// ══════════════════════════════════════════
+const aiChatHistory = [];  // session 內保留對話記錄
+
+const AI_SYSTEM_PROMPT = `你是「會員獨享預估平台」的 AI 助理，專門協助使用者操作這個三通路銷售預估系統，並回答業務相關問題。
+
+【系統功能說明】
+1. 批次預估：輸入品項（名稱、料號、原價、特價、日期），產生客服/網路/零售三通路的銷售預估
+2. 回饋實際銷量：匯入 Excel 歷史銷量，系統自動學習並改善預估準確度
+3. 異常檢視：預估與實際差異超過門檻時，提示說明原因
+4. 歷史銷售查詢：查詢過去各品項的客服/網路/零售銷量
+5. 預估紀錄查詢：查看過去產生的預估及準確度
+6. AI 助理：就是你現在在使用的功能
+
+【預估邏輯說明】
+- 系統用料號（D欄促銷料號 + E欄SAP料號）找歷史資料，優先精確比對，其次正規化品名比對
+- 主題週活動（秋日養生湯品週等）的歷史資料會排除學習，避免異常高銷量影響預估
+- 連續第二週促銷自動套用 0.55x 衰減係數
+- 信心度：高（≥6筆歷史）、中（3-5筆）、低（1-2筆）、極低（無歷史）
+- 通路比例：根據歷史客服/網路/零售比例分配，無歷史時預設 客服10%/網路20%/零售70%
+
+【回答原則】
+- 用繁體中文回答
+- 業務問題（品項銷量、預估說明）如果無法從對話中確認，請告知使用者去哪裡查詢
+- 操作問題請給明確步驟
+- 回答精簡，不要過長`;
+
+function buildAiContext() {
+  // 把目前頁面的相關資料加進 context
+  const ctx = [];
+  // 若有批次預估結果，附上摘要
+  if(batchResults && batchResults.length > 0) {
+    const summary = batchResults.filter(r=>!r._cannotPredict).map(r=>
+      `${r.item}（${r.period}）：預估${r.total}件，客服${r.pred.channels?.['客服']||0}/網路${r.pred.channels?.['網路']||0}/零售${r.pred.channels?.['零售']||0}`
+    ).join('\n');
+    ctx.push(`【目前批次預估結果】\n${summary}`);
+  }
+  return ctx.length > 0 ? '\n\n' + ctx.join('\n\n') : '';
+}
+
+function renderAiMessage(role, text, isLoading=false) {
+  const div = document.createElement('div');
+  div.style.cssText = `display:flex;gap:8px;align-items:flex-start;${role==='user'?'flex-direction:row-reverse':''}`;
+  const avatar = document.createElement('div');
+  avatar.style.cssText = `width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;${role==='user'?'background:#333;color:#fff':'background:#f0f0f0;color:#333'}`;
+  avatar.textContent = role==='user'?'我':'AI';
+  const bubble = document.createElement('div');
+  bubble.style.cssText = `max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;${role==='user'?'background:#333;color:#fff;border-radius:12px 2px 12px 12px':'background:#f5f5f5;color:#222;border-radius:2px 12px 12px 12px'}`;
+  bubble.textContent = isLoading ? '思考中...' : text;
+  if(isLoading) bubble.id = 'ai-loading-bubble';
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  const container = document.getElementById('ai-messages');
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return bubble;
+}
+
+async function sendAiMessage() {
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  document.getElementById('ai-send-btn').disabled = true;
+  document.getElementById('ai-status').textContent = '思考中...';
+
+  // 顯示使用者訊息
+  renderAiMessage('user', text);
+
+  // 加入 context
+  const contextText = buildAiContext();
+  const userContent = contextText ? text + '\n\n' + contextText : text;
+
+  // 加入對話記錄
+  aiChatHistory.push({role:'user', content: userContent});
+
+  // 顯示 loading
+  const loadingBubble = renderAiMessage('assistant', '', true);
+
+  try {
+    // ★ 透過 Supabase Edge Function 轉發，解決 CORS 問題
+    const res = await fetch(`${SB_URL}/functions/v1/ai-chat`, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization': `Bearer ${SB_KEY}`,
+        'x-ai-secret': 'memberonly2026'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system: AI_SYSTEM_PROMPT,
+        messages: aiChatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || '抱歉，發生錯誤，請再試一次。';
+
+    // 移除 loading，顯示回覆
+    loadingBubble.textContent = reply;
+    loadingBubble.id = '';
+
+    // 加入對話記錄（用原始 text，不含 context）
+    aiChatHistory.pop();
+    aiChatHistory.push({role:'user', content: text});
+    aiChatHistory.push({role:'assistant', content: reply});
+
+    // 保留最近 20 輪對話（避免 token 過長）
+    if(aiChatHistory.length > 40) aiChatHistory.splice(0, 2);
+
+  } catch(e) {
+    loadingBubble.textContent = `連線失敗：${e.message}`;
+    loadingBubble.style.color = '#A32D2D';
+    console.error('AI chat error:', e);
+    aiChatHistory.pop();
+  }
+
+  document.getElementById('ai-send-btn').disabled = false;
+  document.getElementById('ai-status').textContent = '';
+}
+
+function handleAiKey(e) {
+  if(e.key==='Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendAiMessage();
+  }
+}
+
+function clearAiChat() {
+  aiChatHistory.length = 0;
+  document.getElementById('ai-messages').innerHTML = '';
+}
+
+// 進入 AI 頁面時顯示歡迎訊息
+function initAiPage() {
+  const container = document.getElementById('ai-messages');
+  if(container.children.length === 0) {
+    renderAiMessage('assistant', '您好！我是會員獨享預估平台的 AI 助理。\n\n您可以問我：\n• 系統操作問題（例如：如何匯入活動 Excel？）\n• 預估結果說明（例如：為什麼這個品項預估這麼低？）\n• 業務查詢（例如：連續第二週的預估怎麼計算？）\n\n請問有什麼我可以幫您的？');
+  }
+}
+
+
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='feedback')loadFeedbackList();
+  if(name==='anomalies')loadAnomalies();
+  if(name==='calendar')loadCalendar('upcoming');
+  if(name==='events')loadEvents();
+  if(name==='settings'){renderStoreTable();loadModelParams();}
+  if(name==='predictions'){searchPredictions();setTimeout(backfillAnalysis,1500);}
+  if(name==='history')loadRecentPeriods();
+}
+
+// ===== 批次輸入 =====
+let rowCount=0;
+
+function addRow(data={}){
+  rowCount++;
+  const id=rowCount;
+  batchRows.push({id});
+  const tb=document.getElementById('batch-body');
+  const tr=document.createElement('tr');
+  tr.id=`row-${id}`;
+  tr.dataset.category = data.category||'';
+  tr.dataset.importOrder = data.importOrder||id;
+  tr.dataset.canPredict = data.canPredict===false ? 'false' : 'true';
+  tr.innerHTML=`
+    <td style="text-align:center;color:#aaa;font-size:12px">${batchRows.length}</td>
+    <td><input type="text" data-row="${id}" data-col="0" value="${esc(data.item||'')}" placeholder="品項名稱" onchange="recalcRow(${id})" onkeydown="handleKey(event,${id},0)"></td>
+    <td><input type="text" data-row="${id}" data-col="1" value="${esc(data.sku||'')}" placeholder="料號" onkeydown="handleKey(event,${id},1)"></td>
+    <td><input type="date" data-row="${id}" data-col="2" value="${data.start||''}" onkeydown="handleKey(event,${id},2)"></td>
+    <td><input type="date" data-row="${id}" data-col="3" value="${data.end||''}" onkeydown="handleKey(event,${id},3)"></td>
+    <td><input type="number" data-row="${id}" data-col="4" value="${data.orig||''}" placeholder="0" onchange="recalcRow(${id})" onkeydown="handleKey(event,${id},4)"></td>
+    <td><input type="number" data-row="${id}" data-col="5" value="${data.sale||''}" placeholder="0" onchange="recalcRow(${id})" onkeydown="handleKey(event,${id},5)"></td>
+    <td><input type="text" data-row="${id}" data-col="6" value="${data.disc||''}" class="ro" readonly onkeydown="handleKey(event,${id},6)"></td>
+    <td><select data-row="${id}" data-col="7" onkeydown="handleKey(event,${id},7)">
+      <option value="member_only" ${data.type!=='flash'?'selected':''}>會員獨享</option>
+      <option value="flash" ${data.type==='flash'?'selected':''}>＋快閃</option>
+    </select></td>
+    <td><button class="btn btn-danger btn-sm" onclick="removeRow(${id})" tabindex="-1">✕</button></td>`;
+  tb.appendChild(tr);
+  if(data.orig&&data.sale)recalcRow(id);
+  updateRowNumbers();
+}
+
+function esc(s){return String(s||'').replace(/"/g,'&quot;');}
+
+function recalcRow(id){
+  const orig=parseFloat(getVal(id,4));
+  const sale=parseFloat(getVal(id,5));
+  if(orig&&sale)setVal(id,6,(sale/orig).toFixed(4));
+}
+
+function getVal(id,col){
+  const el=document.querySelector(`[data-row="${id}"][data-col="${col}"]`);
+  return el?el.value:'';
+}
+function setVal(id,col,v){
+  const el=document.querySelector(`[data-row="${id}"][data-col="${col}"]`);
+  if(el)el.value=v;
+}
+
+function removeRow(id){
+  document.getElementById(`row-${id}`)?.remove();
+  batchRows=batchRows.filter(r=>r.id!==id);
+  updateRowNumbers();
+}
+
+function updateRowNumbers(){
+  document.querySelectorAll('#batch-body tr').forEach((tr,i)=>{
+    const first=tr.querySelector('td:first-child');
+    if(first)first.textContent=i+1;
+  });
+}
+
+function clearBatch(){
+  document.getElementById('batch-body').innerHTML='';
+  batchRows=[];rowCount=0;
+  document.getElementById('batch-results').style.display='none';
+  batchResults=[];
+}
+
+// 鍵盤導航：上下左右Enter
+function handleKey(e,rowId,col){
+  const COLS=8; // 0~7 可見輸入欄
+  const rows=Array.from(document.querySelectorAll('#batch-body tr'));
+  const rowIdx=rows.findIndex(r=>r.id===`row-${rowId}`);
+  if(e.key==='Enter'||e.key==='ArrowDown'){
+    e.preventDefault();
+    // 移到下一行同欄
+    if(rowIdx<rows.length-1){
+      const nextRow=rows[rowIdx+1];
+      const nextId=nextRow.id.replace('row-','');
+      document.querySelector(`[data-row="${nextId}"][data-col="${col}"]`)?.focus();
+    }
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    if(rowIdx>0){
+      const prevRow=rows[rowIdx-1];
+      const prevId=prevRow.id.replace('row-','');
+      document.querySelector(`[data-row="${prevId}"][data-col="${col}"]`)?.focus();
+    }
+  } else if(e.key==='ArrowRight'&&e.target.selectionEnd===e.target.value?.length){
+    if(col<COLS){
+      const nc=col+1;
+      document.querySelector(`[data-row="${rowId}"][data-col="${nc}"]`)?.focus();
+    }
+  } else if(e.key==='ArrowLeft'&&e.target.selectionStart===0){
+    if(col>0){
+      const nc=col-1;
+      document.querySelector(`[data-row="${rowId}"][data-col="${nc}"]`)?.focus();
+    }
+  } else if(e.key==='Tab'){
+    // 讓Tab自然流動
+  }
+}
+
+// 匯入Excel
+async function importExcel(input){
+  const file=input.files[0];
+  if(!file)return;
+  // 等待 SheetJS 載入（最多3秒）
+  let XLSX=window.XLSX;
+  if(!XLSX){
+    for(let i=0;i<15;i++){
+      await new Promise(r=>setTimeout(r,200));
+      XLSX=window.XLSX;
+      if(XLSX)break;
+    }
+  }
+  if(!XLSX){alert('Excel功能載入失敗，請確認網路連線後重新整理頁面');return;}
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array',cellDates:false});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const data=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+  if(data.length<2){alert('檔案無資料');return;}
+
+  // 找欄位
+  const headers=data[0];
+  const ci={};
+  headers.forEach((h,i)=>{
+    const hs=String(h||'').trim();
+    if(hs==='品名')ci.item=i;
+    if(hs==='單品料號')ci.sku=i;
+    if(hs==='原價')ci.orig=i;
+    if(hs==='特價')ci.sale=i;
+    if(hs==='活動開始日期')ci.start=i;
+    if(hs==='活動結束日期')ci.end=i;
+    if(hs==='活動類型')ci.type=i;
+    if(hs==='大分類')ci.category=i;
+  });
+  if(ci.item===undefined)ci.item=3;
+  if(ci.sku===undefined)ci.sku=5;
+  if(ci.orig===undefined)ci.orig=9;
+  if(ci.sale===undefined)ci.sale=10;
+  if(ci.start===undefined)ci.start=19;
+  if(ci.end===undefined)ci.end=20;
+  if(ci.type===undefined)ci.type=0;
+
+  // DEBUG：顯示第1筆日期原始值
+  if(data.length>1){
+    const sample=data[1];
+    console.log('[DEBUG] 日期欄 start=',sample[ci.start],'(',typeof sample[ci.start],') end=',sample[ci.end],'(',typeof sample[ci.end],')');
+    console.log('[DEBUG] fmtDate結果 start=',fmtDate(sample[ci.start]),'end=',fmtDate(sample[ci.end]));
+  }
+
+  // 檢查是否有舊資料未歸檔
+  const existingRows = document.querySelectorAll('#batch-body tr');
+  if(existingRows.length > 0){
+    const action = confirm(
+      `清單中已有 ${existingRows.length} 筆品項。\n\n` +
+      `【確定】清除舊清單，匯入新檔案\n` +
+      `【取消】保留舊清單，將新品項加到後面`
+    );
+    if(action) clearBatch();
+  }
+
+  // 先收集現有清單的料號+售價+日期 key，用 Set 去重（不動態查 DOM）
+  const existingKeys = new Set();
+  Array.from(document.querySelectorAll('#batch-body tr')).forEach(tr=>{
+    const rid=tr.id.replace('row-','');
+    const s=getVal(rid,1); const sale=getVal(rid,5); const d1=getVal(rid,2); const d2=getVal(rid,3);
+    if(s) existingKeys.add(`${s}|${sale}|${d1}|${d2}`);
+  });
+
+  // 收集本次要加入的資料，先去重再 addRow
+  const toAdd=[];
+  const thisFileKeys=new Set();
+  let importOrder=0; // 匯入原始順序
+  for(let i=1;i<data.length;i++){
+    const row=data[i];
+    const item=String(row[ci.item]||'').trim();
+    if(!item)continue;
+    const startFmt=fmtDate(row[ci.start]);
+    const endFmt=fmtDate(row[ci.end]);
+    const sku=String(row[ci.sku]||'').trim();
+    const saleVal=String(row[ci.sale]||'').replace(/[^\d.]/g,'');
+    const origVal=String(row[ci.orig]||'').replace(/[^\d.]/g,'');
+    const typeRaw=String(row[ci.type]||'').trim();
+    const actType=typeRaw.includes('快閃')?'flash':'member_only';
+
+    // 同一份檔案內去重（料號+售價+日期）
+    const fileKey=`${sku||item}|${saleVal}|${startFmt}|${endFmt}`;
+    if(thisFileKeys.has(fileKey)) continue;
+    thisFileKeys.add(fileKey);
+    // 與現有清單去重（料號+售價+日期）
+    if(sku && existingKeys.has(`${sku}|${saleVal}|${startFmt}|${endFmt}`)) continue;
+
+    // 判斷是否可以預估：特價=0 或 料號格式異常（999-X）視為待確認品項
+    const canPredict = parseFloat(saleVal) > 0 && sku && !/^999-/.test(sku);
+
+    importOrder++;
+    toAdd.push({
+      item, sku,
+      category:ci.category!==undefined?String(row[ci.category]||'').trim():'',
+      orig:origVal,
+      sale:saleVal,
+      start:startFmt, end:endFmt, type:actType,
+      canPredict,
+      importOrder,
+    });
+  }
+
+  toAdd.forEach(d=>addRow(d));
+  const skipped = (data.length-1) - toAdd.length;
+  const msg = skipped>0
+    ? `已匯入 ${toAdd.length} 筆品項（略過 ${skipped} 筆重複），請確認後點「產生全部預估」`
+    : `已匯入 ${toAdd.length} 筆品項，請確認後點「產生全部預估」`;
+  alert(msg);
+  input.value='';
+}
+
+function fmtDate(s){
+  if(!s)return'';
+  s=String(s).trim();
+  // SheetJS序列號（Excel數字日期）
+  if(/^\d{4,6}(\.\d+)?$/.test(s)&&parseFloat(s)>40000&&parseFloat(s)<60000){
+    const d=new Date(Math.round((parseFloat(s)-25569)*86400*1000));
+    return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  // ISO含時間：2026-04-09T00:00:00 或 2026-04-09 00:00:00
+  const isoMatch=s.match(/^(\d{4}-\d{2}-\d{2})[T\s]/);
+  if(isoMatch)return isoMatch[1];
+  // 純日期 yyyy-mm-dd
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  // yyyy/mm/dd
+  if(/^\d{4}\/\d{2}\/\d{2}/.test(s))return s.substring(0,10).replace(/\//g,'-');
+  // mm/dd 無年份
+  if(/^\d{1,2}\/\d{1,2}$/.test(s)){
+    const yr=new Date().getFullYear();
+    const parts=s.split('/');
+    return`${yr}-${parts[0].padStart(2,'0')}-${parts[1].padStart(2,'0')}`;
+  }
+  return'';
+}
+
+function dateToPeriodStr(dateStr){
+  // yyyy-mm-dd → M/D（去掉前置零）
+  if(!dateStr)return'';
+  const m=dateStr.match(/\d{4}-(\d{2})-(\d{2})/);
+  if(!m)return'';
+  return`${parseInt(m[1])}/${parseInt(m[2])}`;
+}
+
+// 預估邏輯
+let historyCache=null;
+let history2yCache=null;
+
+async function fetchAllHistory(filter=''){
+  // Supabase預設上限1000筆，用分頁方式取得全部資料
+  let all=[], offset=0, pageSize=1000;
+  while(true){
+    const page=await sb(`/sales_history?select=*${filter}&order=year.desc,id.desc&limit=${pageSize}&offset=${offset}`);
+    if(!page||page.length===0)break;
+    all=[...all,...page];
+    if(page.length<pageSize)break;
+    offset+=pageSize;
+  }
+  return all;
+}
+
+async function getHistory(){
+  if(!historyCache){
+    const raw=await fetchAllHistory();
+    // ★ 加入等效單品量 + 雙料號相容（DB目前只有sku欄）
+    historyCache=raw.map(r=>({
+      ...r,
+      sku_d: r.sku_d || null,   // D欄促銷料號（不fallback到sku，避免混淆D/E欄）
+      sku_e: r.sku_e || r.sku || null,   // E欄SAP料號（優先sku_e，其次用sku）
+      total_equiv: toEquivTotal(r)
+    }));
+    window._allHistory=historyCache;
+  }
+  return historyCache;
+}
+
+async function getHistory2y(){
+  if(!history2yCache){
+    const yr=new Date().getFullYear();
+    history2yCache=await fetchAllHistory(`&year=gte.${yr-2}`);
+  }
+  return history2yCache;
+}
+
+// 數字進位到最近的5的倍數（個位只能是0或5）
+function roundTo5(n){
+  if(!n||n<=0) return 0;
+  return Math.round(n/5)*5;
+}
+
+function lev(a,b){
+  const m=a.length,n=b.length;
+  const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+// ===== 智慧學習模型 =====
+// 預設係數（從1,846筆歷史資料分析得出，系統啟動時使用）
+// 重新訓練後會從資料庫載入最新係數
+let modelParams = {
+  trained_at: null,
+  sample_count: 0,
+  // 季節係數（以春季=1.0為基準）
+  season: { 春:1.00, 夏:1.05, 秋:1.07, 冬:0.92 },
+  // 折扣係數（以歷史資料實際推導，折扣越深銷量越高）
+  discount: { '<70':1.27, '70-75':1.21, '75-80':1.23, '80-85':0.95, '85-90':0.72, '90-95':0.59, '>95':0.40 },
+  // 品類係數：全部設1.0（不同品類件數基準不同，不適合互相比較訓練）
+  category: { 豬肉:1.00, 海鮮:1.00, 雞肉:1.00, 牛肉:1.00, 蔬果:1.00, 羊肉:1.00, 其他:1.00 },
+  // 售價係數：全部設1.0（高單價品項件數少是正常現象，不應該懲罰）
+  price: { '<100':1.00, '101-200':1.00, '201-300':1.00, '301-500':1.00, '501-800':1.00, '>800':1.00 },
+  // 競爭稀釋係數（以唯一品=1.0為基準）
+  competition: { '1':1.00, '2':0.85, '3':0.72, '4+':0.55 },
+  // 品項數效應係數
+  item_count: { '1-3':1.22, '4-6':0.99, '7-10':0.97, '11+':0.73 },
+  use_model: true  // 是否啟用學習係數
+};
+
+let modelParamsCache = null;
+
+// 從資料庫載入模型參數
+async function loadModelParams() {
+  const el = document.getElementById('model-status');
+  const disp = document.getElementById('model-params-display');
+  if(!el) return;
+  try {
+    const rows = await sb('/model_params?select=*&order=trained_at.desc&limit=1');
+    if(rows && rows.length > 0) {
+      const r = rows[0];
+      const loaded = JSON.parse(r.params_json);
+      // 強制保留預設值：折扣、品類、售價、同期品項數係數不從資料庫載入
+      // （這些係數因品項件數差異大，自動訓練會偏差）
+      loaded.discount   = modelParams.discount;
+      loaded.category   = modelParams.category;
+      loaded.price      = modelParams.price;
+      loaded.item_count = modelParams.item_count;
+      modelParams = { ...modelParams, ...loaded, trained_at: r.trained_at, sample_count: r.sample_count, use_model: true };
+      modelParamsCache = modelParams;
+      const d = new Date(r.trained_at);
+      el.className = 'alert alert-green';
+      el.innerHTML = `✅ 已載入學習模型　｜　訓練樣本：<strong>${r.sample_count}</strong> 筆　｜　上次訓練：${d.toLocaleDateString('zh-TW')} ${d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`;
+    } else {
+      el.className = 'alert alert-yellow';
+      el.innerHTML = '⚠️ 尚未訓練——使用內建預設係數。點「重新訓練」從歷史資料學習。';
+    }
+    renderModelParams(disp);
+  } catch(e) {
+    // model_params 資料表不存在時靜默使用預設值
+    el.className = 'alert alert-yellow';
+    el.innerHTML = '⚠️ 尚未建立 model_params 資料表——使用內建預設係數。請依說明建立後重新訓練。';
+    renderModelParams(disp);
+  }
+}
+
+function renderModelParams(el) {
+  if(!el) return;
+  const p = modelParams;
+  const fmt = v => `<span style="font-weight:500;color:${v>=1?'#375623':'#A32D2D'}">${v.toFixed(2)}x</span>`;
+  el.innerHTML = `
+  <div style="font-size:12px;color:#888;margin-bottom:8px">目前生效係數（灰色=預設值，彩色=已學習）：</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+    <div>
+      <div style="font-weight:500;color:#1a1a1a;margin-bottom:4px">季節係數</div>
+      ${Object.entries(p.season).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #f0f0f0"><span>${k}季</span>${fmt(v)}</div>`).join('')}
+    </div>
+    <div>
+      <div style="font-weight:500;color:#1a1a1a;margin-bottom:4px">品類係數</div>
+      ${Object.entries(p.category).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #f0f0f0"><span>${k}</span>${fmt(v)}</div>`).join('')}
+    </div>
+    <div>
+      <div style="font-weight:500;color:#1a1a1a;margin-bottom:4px">折扣深度係數</div>
+      ${Object.entries(p.discount).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #f0f0f0"><span>${k}%</span>${fmt(v)}</div>`).join('')}
+    </div>
+    <div>
+      <div style="font-weight:500;color:#1a1a1a;margin-bottom:4px">售價區間係數</div>
+      ${Object.entries(p.price).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #f0f0f0"><span>$${k}</span>${fmt(v)}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── 資料健檢 ──
+async function runHealthCheck(){
+  const btn=document.getElementById('health-btn');
+  const el=document.getElementById('health-check-result');
+  btn.disabled=true; btn.textContent='健檢中...';
+  el.style.display='block';
+  el.className='alert alert-blue';
+  el.innerHTML='🔍 正在讀取資料庫，請稍候...';
+  try{
+    const all=await fetchAllHistory();
+    const total=all.length;
+    const seen={},dups=[];
+    all.forEach(r=>{
+      const k=`${r.year}|${r.period}|${r.sku||''}|${r.sale_price||0}`;
+      if(seen[k])dups.push(r.id); else seen[k]=r.id;
+    });
+    const zeroSales=all.filter(r=>parseFloat(r.total||0)<=0&&!r.exclude_learning).length;
+    const noSku=all.filter(r=>!r.sku||String(r.sku).trim()==='').length;
+    const noCat=all.filter(r=>!r.category||String(r.category).trim()==='').length;
+    const years=all.map(r=>parseInt(r.year)||0).filter(y=>y>0);
+    const maxYear=years.length>0?Math.max(...years):'-';
+    const minYear=years.length>0?Math.min(...years):'-';
+    const allOk=dups.length===0&&zeroSales===0;
+    el.className=allOk?'alert alert-green':'alert alert-yellow';
+    let html=`<strong>${allOk?'✅ 資料健康，無異常':'⚠️ 發現需要注意的問題'}</strong>
+      <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:12px">
+        <span>總筆數</span><span><strong>${total}</strong> 筆</span>
+        <span>資料年份範圍</span><span><strong>${minYear} – ${maxYear}</strong></span>
+        <span style="color:${dups.length>0?'#A32D2D':'inherit'}">重複資料</span>
+        <span style="color:${dups.length>0?'#A32D2D':'#3B6D11'}"><strong>${dups.length}</strong> 筆${dups.length>0?' ⚠️':' ✓'}</span>
+        <span style="color:${zeroSales>0?'#854F0B':'inherit'}">銷量為0的筆數</span>
+        <span style="color:${zeroSales>0?'#854F0B':'#3B6D11'}"><strong>${zeroSales}</strong> 筆${zeroSales>0?' ⚠️':' ✓'}</span>
+        <span>無料號筆數</span><span><strong>${noSku}</strong> 筆</span>
+        <span>無大類筆數</span><span><strong>${noCat}</strong> 筆</span>
+      </div>`;
+    if(dups.length>0){
+      html+=`<div style="margin-top:10px">
+        <button class="btn btn-sm" style="background:#A32D2D;color:white"
+          onclick="autoFixDups(${JSON.stringify(dups)})">
+          🔧 自動清除 ${dups.length} 筆重複
+        </button></div>`;
+    }
+    el.innerHTML=html;
+  }catch(e){
+    el.className='alert alert-red';
+    el.innerHTML=`❌ 健檢失敗：${e.message}`;
+  }
+  btn.disabled=false; btn.textContent='🩺 資料健檢';
+}
+
+async function autoFixDups(dupIds){
+  const el=document.getElementById('health-check-result');
+  el.innerHTML='🔧 清除中...';
+  try{
+    for(let i=0;i<dupIds.length;i+=50){
+      const batch=dupIds.slice(i,i+50);
+      await sb(`/sales_history?id=in.(${batch.join(',')})`,{method:'DELETE',prefer:'return=minimal'});
+    }
+    historyCache=null; history2yCache=null;
+    el.className='alert alert-green';
+    el.innerHTML=`✅ 已清除 ${dupIds.length} 筆重複資料，資料庫已恢復健康。`;
+  }catch(e){
+    el.className='alert alert-red';
+    el.innerHTML=`❌ 清除失敗：${e.message}`;
+  }
+}
+
+// 訓練模型：從 sales_history 計算各變因係數
+async function trainModel() {
+  const btn = document.getElementById('train-btn');
+  const el = document.getElementById('model-status');
+  btn.disabled = true; btn.textContent = '訓練中...';
+  el.className = 'alert alert-blue'; el.textContent = '正在從歷史資料學習，請稍候...';
+
+  try {
+    const hist = await fetchAllHistory('&exclude_learning=neq.true');
+    // 只用近3年資料訓練（早期門市數少，係數不具代表性）
+    const currentYear = new Date().getFullYear();
+    const valid = hist.filter(r => parseFloat(r.total) > 0 && r.period
+      && parseFloat(r.year) >= currentYear - 3);
+
+    // 輔助函式
+    function getMon(period) {
+      const m = String(period||'').match(/^(\d+)\//);
+      return m ? parseInt(m[1]) : null;
+    }
+    function getSeason(mon) {
+      if(!mon) return null;
+      if([3,4,5].includes(mon)) return '春';
+      if([6,7,8].includes(mon)) return '夏';
+      if([9,10,11].includes(mon)) return '秋';
+      return '冬';
+    }
+    function getCategory(name) {
+      if(!name) return '其他';
+      if(/牛|和牛|安格斯|雪花牛|牛腱|牛肋/.test(name)) return '牛肉';
+      if(/豬|小排|梅花|松板|腹脅|豬腳|排骨|五花|豬絞/.test(name)) return '豬肉';
+      if(/雞|土雞|烏骨|雞胸|雞腿|雞翅|雞絞/.test(name)) return '雞肉';
+      if(/蝦|蟹|魚|海鮮|鮭|鮪|干貝|花枝|透抽|章魚|魩仔|旗魚|鯛|鱸|石斑|比目|鱈/.test(name)) return '海鮮';
+      if(/羊/.test(name)) return '羊肉';
+      return '其他';
+    }
+    function getDiscBin(disc) {
+      const d = (disc||0)*100;
+      if(d<70) return '<70'; if(d<75) return '70-75'; if(d<80) return '75-80';
+      if(d<85) return '80-85'; if(d<90) return '85-90'; if(d<95) return '90-95';
+      return '>95';
+    }
+    function getPriceBin(sale) {
+      const s = sale||0;
+      if(s<=100) return '<100'; if(s<=200) return '101-200'; if(s<=300) return '201-300';
+      if(s<=500) return '301-500'; if(s<=800) return '501-800'; return '>800';
+    }
+    function median(arr) {
+      if(!arr.length) return null;
+      const s = arr.slice().sort((a,b)=>a-b);
+      return s[Math.floor(s.length/2)];
+    }
+    function calcCoeffs(groups) {
+      // 計算各組中位數，以最大組為基準=1.0，回傳各組相對係數
+      const meds = {};
+      for(const [k,vals] of Object.entries(groups)) {
+        if(vals.length >= 3) meds[k] = median(vals);
+      }
+      if(!Object.keys(meds).length) return null;
+      const base = Math.max(...Object.values(meds));
+      if(!base) return null;
+      const coeffs = {};
+      for(const [k,m] of Object.entries(meds)) coeffs[k] = Math.round(m/base*100)/100;
+      return coeffs;
+    }
+
+    // 同期品項數
+    const periodCounts = {};
+    valid.forEach(r => {
+      const key = `${r.year}|${r.period}`;
+      periodCounts[key] = (periodCounts[key]||0)+1;
+    });
+
+    // 收集各維度數據
+    const bySeason={春:[],夏:[],秋:[],冬:[]};
+    const byDisc={'<70':[],'70-75':[],'75-80':[],'80-85':[],'85-90':[],'90-95':[],'>95':[]};
+    const byCat={豬肉:[],海鮮:[],雞肉:[],牛肉:[],蔬果:[],羊肉:[],其他:[]};
+    const byPrice={'<100':[],'101-200':[],'201-300':[],'301-500':[],'501-800':[],'>800':[]};
+    const byComp={'1':[],'2':[],'3':[],'4+':[]};
+    const byItemCnt={'1-3':[],'4-6':[],'7-10':[],'11+':[]};
+
+    valid.forEach(r => {
+      const total = parseFloat(r.total);
+      const mon = getMon(r.period);
+      const season = getSeason(mon);
+      const cat = getCategory(r.item_name);
+      const discBin = getDiscBin(parseFloat(r.discount_ratio));
+      const priceBin = getPriceBin(parseFloat(r.sale_price));
+      const periodKey = `${r.year}|${r.period}`;
+      const nItems = periodCounts[periodKey]||1;
+      const itemBin = nItems<=3?'1-3':nItems<=6?'4-6':nItems<=10?'7-10':'11+';
+
+      // 競爭：同期同品類數量
+      const catItems = valid.filter(x=>x.period===r.period&&x.year===r.year&&getCategory(x.item_name)===cat);
+      const compBin = catItems.length<=1?'1':catItems.length===2?'2':catItems.length===3?'3':'4+';
+
+      if(season && bySeason[season]) bySeason[season].push(total);
+      if(byDisc[discBin]) byDisc[discBin].push(total);
+      if(byCat[cat]) byCat[cat].push(total);
+      if(byPrice[priceBin]) byPrice[priceBin].push(total);
+      if(byComp[compBin]) byComp[compBin].push(total);
+      if(byItemCnt[itemBin]) byItemCnt[itemBin].push(total);
+    });
+
+    // 計算各維度係數（不足3筆的組別保留預設值）
+    function mergeCoeffs(learned, defaults) {
+      const result = {...defaults};
+      if(learned) {
+        for(const [k,v] of Object.entries(learned)) {
+          if(defaults.hasOwnProperty(k)) result[k] = v;
+        }
+      }
+      return result;
+    }
+
+    // 只訓練「跨品類都適用」的係數：季節、同期品項數
+    // 折扣、品類、售價係數停止自動訓練（避免高單價品項件數少導致係數偏差）
+    const newParams = {
+      season:      mergeCoeffs(calcCoeffs(bySeason),    modelParams.season),
+      discount:    modelParams.discount,    // 固定預設值，不訓練
+      category:    modelParams.category,    // 固定預設值，不訓練
+      price:       modelParams.price,       // 固定預設值，不訓練
+      competition: mergeCoeffs(calcCoeffs(byComp),      modelParams.competition),
+      item_count:  modelParams.item_count,   // 固定預設值，不訓練
+      use_model: true
+    };
+
+    // 儲存到 model_params 資料表
+    try {
+      await sb('/model_params', {
+        method:'POST',
+        body: JSON.stringify({ params_json: JSON.stringify(newParams), sample_count: valid.length }),
+        prefer: 'return=minimal'
+      });
+    } catch(e2) {
+      // 如果資料表不存在，只更新記憶體
+      console.warn('model_params 資料表不存在，係數僅存記憶體:', e2.message);
+    }
+
+    modelParams = { ...modelParams, ...newParams, sample_count: valid.length, trained_at: new Date().toISOString() };
+    historyCache = null; history2yCache = null;
+
+    el.className = 'alert alert-green';
+    el.innerHTML = `✅ 訓練完成！分析 <strong>${valid.length}</strong> 筆資料，各變因係數已更新。下次預估立即生效。`;
+    renderModelParams(document.getElementById('model-params-display'));
+  } catch(e) {
+    el.className = 'alert alert-red';
+    el.textContent = '訓練失敗：' + e.message;
+  }
+  btn.disabled = false; btn.textContent = '🔄 重新訓練';
+}
+
+// 分類輔助（給 computePred 用）
+function classifyItem(name) {
+  if(!name) return '其他';
+  if(/牛|和牛|安格斯|雪花牛|牛腱|牛肋/.test(name)) return '牛肉';
+  if(/豬|小排|梅花|松板|腹脅|豬腳|排骨|五花|豬絞/.test(name)) return '豬肉';
+  if(/雞|土雞|烏骨|雞胸|雞腿|雞翅|雞絞/.test(name)) return '雞肉';
+  if(/蝦|蟹|魚|海鮮|鮭|鮪|干貝|花枝|透抽|章魚|魩仔|旗魚|鯛|鱸|石斑|比目|鱈/.test(name)) return '海鮮';
+  if(/羊/.test(name)) return '羊肉';
+  // 其他類不套用係數，直接用歷史中位數
+  return '其他';
+}
+
+function priceAdj(pct){
+  if(pct>25)return 0.60;
+  if(pct>15)return 0.75;
+  if(pct>5) return 0.85;
+  if(pct<-15)return 1.33;
+  if(pct<-5) return 1.22;
+  return 1.0;
+}
+
+function computePred(refs2y, refsAll, disc, orig, sale, type, itemName, startDate, nSamePeriodItems, sku, category){
+  // 基準：全歷史中位數（歷史資料越多越穩定，近2年資料通常只有1-2筆，變異大）
+  // 近2年仍用於：各門市分配比例、係數是否需要調整的判斷
+  const primary = refs2y.length>=2 ? refs2y : refsAll;
+  // 快閃係數：肉片/火鍋片類整箱販售，快閃倍數上限1.5x
+  const isSlicedMeat = /肉片|火鍋片|薄片|涮片/.test(itemName||'');
+  const flashMult = type==='flash' ? (isSlicedMeat ? Math.min(settings.flash, 1.5) : settings.flash) : 1.0;
+  const growthMult = settings.growth;
+
+  // 價格調整：新售價 vs 歷史參考售價中位數
+  const refSalesAll = refsAll.map(r=>parseFloat(r.sale_price)||0).filter(v=>v>0).sort((a,b)=>a-b);
+  const refSaleMed = refSalesAll.length>0 ? refSalesAll[Math.floor(refSalesAll.length/2)] : sale;
+  const pChg = refSaleMed>0 ? (sale-refSaleMed)/refSaleMed*100 : 0;
+  const pAdj = priceAdj(pChg);
+
+  // 基礎中位數：用全歷史（而非僅近2年）
+  // ★ 使用等效量（已在 equivPool 處理過的 total 欄位，規格相同時不換算）
+  const totsAll = refsAll.map(r=>parseFloat(r.total)||0).filter(v=>v>0).sort((a,b)=>a-b);
+  const tots2y  = refs2y.map(r=>parseFloat(r.total)||0).filter(v=>v>0).sort((a,b)=>a-b);
+  // 有3筆以上近2年資料 → 用近2年（夠穩定），否則用全歷史
+  const useTots = tots2y.length >= 3 ? tots2y : totsAll;
+  let totMed = useTots.length>0 ? useTots[Math.floor(useTots.length/2)] : 0;
+
+  // ── 新品基準：無歷史時用同大類+同價格帶中位數 ──
+  let isNewItem = false;
+  if(totMed === 0 && category && sale > 0) {
+    // 從全歷史找同大類、優惠價在 ±25% 內的品項
+    const priceLow = sale * 0.75, priceHigh = sale * 1.25;
+    const catPool = (window._allHistory||[]).filter(r => {
+      if(!r.category || r.category !== category) return false;
+      if(r.exclude_learning) return false;
+      const rSale = parseFloat(r.sale_price)||0;
+      return rSale >= priceLow && rSale <= priceHigh && parseFloat(r.total) > 0;
+    });
+    if(catPool.length >= 3) {
+      const catTots = catPool.map(r=>parseFloat(r.total)).sort((a,b)=>a-b);
+      totMed = catTots[Math.floor(catTots.length/2)];
+      isNewItem = true;
+    } else if(catPool.length >= 1) {
+      // 樣本不足3筆，放寬到 ±40%
+      const priceLow2 = sale * 0.60, priceHigh2 = sale * 1.40;
+      const catPool2 = (window._allHistory||[]).filter(r => {
+        if(!r.category || r.category !== category) return false;
+        if(r.exclude_learning) return false;
+        const rSale = parseFloat(r.sale_price)||0;
+        return rSale >= priceLow2 && rSale <= priceHigh2 && parseFloat(r.total) > 0;
+      });
+      if(catPool2.length >= 1) {
+        const catTots2 = catPool2.map(r=>parseFloat(r.total)).sort((a,b)=>a-b);
+        totMed = catTots2[Math.floor(catTots2.length/2)];
+        isNewItem = true;
+      }
+    }
+  }
+
+  // ── 智慧學習係數套用 ──
+  let modelMult = 1.0;
+  let modelDetail = [];
+  if(modelParams.use_model && totMed > 0) {
+    // 季節係數
+    const mon = startDate ? parseInt(String(startDate).substring(5,7)) : null;
+    let season = null;
+    if(mon) season = [3,4,5].includes(mon)?'春':[6,7,8].includes(mon)?'夏':[9,10,11].includes(mon)?'秋':'冬';
+    if(season && modelParams.season[season]) {
+      // 歷史樣本是否也主要來自同季節？若是則不需再調，若不是則調整
+      const refMons = primary.map(r=>{ const m=String(r.period||'').match(/^(\d+)\//); return m?parseInt(m[1]):null; }).filter(Boolean);
+      const refSeasons = refMons.map(m=>[3,4,5].includes(m)?'春':[6,7,8].includes(m)?'夏':[9,10,11].includes(m)?'秋':'冬');
+      const sameSeason = refSeasons.filter(s=>s===season).length;
+      // 季節係數條件：樣本≥5筆 + 季節分布混合（<60%同季）才套用
+      // 樣本不足時誤差比不調整更大（例如湯品冬夏差異大，但樣本只有2筆）
+      if(primary.length >= 5 && sameSeason/primary.length < 0.6) {
+        const refSeasonMed = refSeasons.length>0 ? (() => {
+          const cnt={}; refSeasons.forEach(s=>cnt[s]=(cnt[s]||0)+1);
+          return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+        })() : season;
+        const adjFactor = modelParams.season[season] / (modelParams.season[refSeasonMed]||1);
+        if(Math.abs(adjFactor-1) > 0.03) {
+          modelMult *= adjFactor;
+          modelDetail.push(`季節${season}:${adjFactor.toFixed(2)}x`);
+        }
+      }
+    }
+
+    // 品類係數（相對調整）
+    // 只對主要肉類套用，「其他/蔬果」類不套用（避免把歷史中位數壓低）
+    const cat = classifyItem(itemName);
+    const catApplicable = ['豬肉','牛肉','雞肉','海鮮','羊肉','其他','蔬果'];
+    if(cat && catApplicable.includes(cat) && modelParams.category[cat] && primary.length < 5) {
+      // 歷史樣本不足時才套用品類基準調整
+      const catMult = modelParams.category[cat];
+      if(Math.abs(catMult-1) > 0.05) {
+        modelMult *= catMult;
+        modelDetail.push(`品類${cat}:${catMult.toFixed(2)}x`);
+      }
+    }
+
+    // 售價係數：已由 pAdj 處理，不重複套用 modelParams.price（避免雙重調整）
+
+    // 同期品項競爭係數
+    if(nSamePeriodItems != null) {
+      const itemBin = nSamePeriodItems<=3?'1-3':nSamePeriodItems<=6?'4-6':nSamePeriodItems<=10?'7-10':'11+';
+      const itemMult = modelParams.item_count[itemBin]||1;
+      if(Math.abs(itemMult-1) > 0.03) {
+        modelMult *= itemMult;
+        modelDetail.push(`同期${nSamePeriodItems}品:${itemMult.toFixed(2)}x`);
+      }
+    }
+
+    // ── 規則1：係數收斂 ──
+    // 所有情況都限制在 ±20%（回測驗證最佳組合）
+    modelMult = Math.max(0.80, Math.min(1.20, modelMult));
+  }
+
+  let predTotal = totMed * pAdj * flashMult * growthMult * modelMult;
+
+  // ★ 連續第二週衰減（若上週剛結束同品項促銷，本週預估乘以0.55）
+  if(startDate && itemName) {
+    const startObj = new Date(startDate);
+    const prevWeekEnd = new Date(startObj); prevWeekEnd.setDate(prevWeekEnd.getDate()-1);
+    const prevWeekEndStr = `${prevWeekEnd.getMonth()+1}/${prevWeekEnd.getDate()}`;
+    const isWeek2 = (window._allHistory||[]).some(r=>{
+      if(r.exclude_learning) return false;
+      const rCore = coreItemName(r.item_name||'');
+      const tCore = coreItemName(itemName);
+      if(!rCore || !tCore || rCore.length<3) return false;
+      if(!rCore.includes(tCore.substring(0,4)) && !tCore.includes(rCore.substring(0,4))) return false;
+      // 確認上一筆的結束日是本週開始日前一天
+      const periodEnd = String(r.period||'').split('-').pop();
+      return periodEnd && periodEnd.trim() === prevWeekEndStr;
+    });
+    if(isWeek2) {
+      predTotal *= 0.55;
+      modelDetail.push('連續第2週:0.55x');
+    }
+  }
+
+  // ── 規則2：歷史最低值保護 ──
+  // 系統預估不得低於近2年最低實際銷量的65%
+  // 避免「某次異常低銷量」把預估拉到不合理的低點
+  if(refs2y.length >= 2 && predTotal > 0) {
+    const minHist2y = Math.min(...refs2y.map(r=>parseFloat(r.total)||0).filter(v=>v>0));
+    const floor = minHist2y * 0.65;
+    if(predTotal < floor) {
+      modelDetail.push(`下限保護:${Math.round(floor)}`);
+      predTotal = floor;
+    }
+  }
+
+  // ── 規則3：同品項下限保護（多維度比對 + 價格容差分層）──
+  //
+  // 已確認「同品名但不同規格」的料號組合，不互相參考：
+  // ★ 使用全域 SEPARATE_SKUS 和 isSeparateSKU（已在頂部定義，含石老中/石老）
+
+  // ★ 下限保護：用新的四層比對找最近一次同品項銷量
+  if(itemName && sale > 0) {
+    const validRefs = refsAll.filter(r=>!r.exclude_learning);
+    const {refs: floorRefs} = matchRefs(sku, itemName, sale, orig, validRefs);
+    const sortedRefs = floorRefs.slice().sort((a,b) => {
+      const da = parseInt(a.year)*10000 + parseInt((String(a.period||'').match(/(\d+)\//)||[])[1]||0)*100;
+      const db = parseInt(b.year)*10000 + parseInt((String(b.period||'').match(/(\d+)\//)||[])[1]||0)*100;
+      return db - da;
+    });
+    const candidates = sortedRefs;
+
+    if(candidates.length >= 1) {
+      const last = candidates[0];
+      const lastSale = parseFloat(last.total) || 0;
+      const rSale = parseFloat(last.sale_price)||0;
+      const priceDiff = rSale > 0 ? (sale - rSale) / rSale * 100 : 0;
+
+      // 價格容差分層決定下限係數
+      // 降價或持平 → 80%；漲價0-5% → 75%；漲價5-10% → 65%；漲價>10% → 不觸發
+      let floorRatio = null;
+      let floorLabel = '';
+      if(priceDiff <= 1) {          // 降價或持平（容差1%避免浮點）
+        floorRatio = 0.80;
+        floorLabel = '持平/降價下限80%';
+      } else if(priceDiff <= 5) {   // 漲價0-5%
+        floorRatio = 0.75;
+        floorLabel = '漲價≤5%下限75%';
+      } else if(priceDiff <= 10) {  // 漲價5-10%
+        floorRatio = 0.65;
+        floorLabel = '漲價5-10%下限65%';
+      }
+      // 漲價>10% → floorRatio保持null，不觸發
+
+      if(floorRatio !== null && lastSale > 0) {
+        const sameFloor = lastSale * floorRatio;
+        if(predTotal < sameFloor) {
+          modelDetail.push(`${floorLabel}:${Math.round(sameFloor)}（上次${Math.round(lastSale)}×${Math.round(floorRatio*100)}%）`);
+          predTotal = sameFloor;
+        }
+      }
+    }
+  }
+
+  // ── DEBUG ──
+  if(window._debugPred) console.log(`[${itemName?.substring(0,10)}] totMed=${totMed} pAdj=${pAdj.toFixed(3)} modelMult=${modelMult.toFixed(3)} predTotal=${Math.round(predTotal)} refs2y=${refs2y.length} refsAll=${refsAll.length}`);
+  // ── END DEBUG ──
+
+  // ★ 三通路分配比例（用歷史 ch_cs/ch_web/ch_retail）
+  const shareBase = refs2y.length>=1 ? refs2y : refsAll;
+  const chSums = {cs:0, web:0, retail:0};
+  shareBase.forEach(r=>{
+    chSums.cs    += parseFloat(r.ch_cs)||0;
+    chSums.web   += parseFloat(r.ch_web)||0;
+    chSums.retail+= parseFloat(r.ch_retail)||0;
+  });
+  const chGrand = chSums.cs + chSums.web + chSums.retail;
+
+  // 若歷史都是0（舊資料），用預設比例 客服10% 網路20% 零售70%
+  const DEFAULT_SHARE = {cs:0.10, web:0.20, retail:0.70};
+  const chShare = chGrand > 0
+    ? {cs:chSums.cs/chGrand, web:chSums.web/chGrand, retail:chSums.retail/chGrand}
+    : DEFAULT_SHARE;
+
+  const predTotalRounded = Math.round(predTotal);
+  const channels = {
+    客服: Math.max(0, roundTo5(predTotal * chShare.cs)),
+    網路: Math.max(0, roundTo5(predTotal * chShare.web)),
+    零售: Math.max(0, roundTo5(predTotal * chShare.retail))
+  };
+  // 修正進位誤差：讓總和等於 predTotalRounded
+  const chSum = channels['客服']+channels['網路']+channels['零售'];
+  if(chSum !== predTotalRounded) channels['零售'] += predTotalRounded - chSum;
+
+  const confidence = primary.length>=8?'高':primary.length>=3?'中':primary.length>=1?'低':'極低';
+  const usedDefault = chGrand === 0;
+
+  // 保留 stores 供舊程式相容（全部填0）
+  const stores = Object.fromEntries(STORES.map(s=>[s,0]));
+
+  return{stores, channels, confidence, predTotal:predTotalRounded, predTotalRaw:Math.round(predTotal),
+         pChg:Math.round(pChg), pAdj, baseMed:Math.round(totMed),
+         refCount2y:refs2y.length, refCountAll:refsAll.length,
+         modelMult:Math.round(modelMult*100)/100, modelDetail,
+         isNewItem, category, usedDefault};
+}
+
+async function runBatchPrediction(){
+  const rows=Array.from(document.querySelectorAll('#batch-body tr'));
+  if(rows.length===0){alert('請先新增品項');return;}
+  document.getElementById('batch-results').style.display='block';
+  document.getElementById('results-container').innerHTML='<div class="loading">分析中，請稍候...</div>';
+  batchResults=[];
+
+  try{
+    const [histAll, hist2y] = await Promise.all([getHistory(), getHistory2y()]);
+    const items=[];
+    const cannotPredictItems=[];  // 無法預估的品項單獨收集
+
+    rows.forEach(tr=>{
+      const rid=tr.id.replace('row-','');
+      const item=getVal(rid,0).trim();
+      const sku=getVal(rid,1).trim();
+      const start=getVal(rid,2);
+      const end=getVal(rid,3);
+      const orig=parseFloat(getVal(rid,4));
+      const sale=parseFloat(getVal(rid,5));
+      const disc=parseFloat(getVal(rid,6));
+      const type=getVal(rid,7);
+      const category=tr.dataset.category||'';
+      const importOrder=parseInt(tr.dataset.importOrder)||999;
+      const canPredict=tr.dataset.canPredict!=='false';
+
+      const period=start&&end?`${dateToPeriodStr(start)}-${dateToPeriodStr(end)}`:'';
+
+      // 無法預估（特價0或料號異常）：收集到獨立陣列，最後合併
+      if(!canPredict || !item || !sale){
+        if(item){
+          cannotPredictItems.push({
+            item, sku, orig:orig||0, sale:sale||0, disc:disc||0,
+            year:start?new Date(start).getFullYear():'',
+            period, type, category, importOrder,
+            total:0,
+            pred:{ stores:Object.fromEntries(STORES.map(s=>[s,0])),
+                   confidence:{}, predTotal:0, modelDetail:['（特價未設定，待確認）'],
+                   baseMed:0, refCount2y:0, refCountAll:0, isNewItem:true },
+            _cannotPredict:true
+          });
+        }
+        return;
+      }
+      const year=start?parseInt(start.substring(0,4)):new Date().getFullYear();
+
+      // ★ 四層比對邏輯（L1料號→L2正規化品名→L3核心品名+原售價→L4無歷史）
+      function matchItem(pool) {
+        // ★ 同時傳入批次預估輸入的料號（無法區分D/E，直接當兩者都試）
+        const {refs} = matchRefs(sku, item, sale, orig, pool, sku);
+        return refs;
+      }
+
+      // ★ 等效量處理：只有「目標是單入、歷史是多入」時才換算
+      // 若目標也是多入（同規格），直接用原始銷量比對，不換算
+      const targetMulti = parseMultiUnit(item);
+      const targetUnits = targetMulti.isMulti ? targetMulti.units : 1;
+
+      function equivPool(pool) {
+        return pool.map(r => {
+          const refMulti = parseMultiUnit(r.item_name||'');
+          // 情況1：目標單入，歷史多入 → 換算成單件等效量
+          if(!targetMulti.isMulti && refMulti.isMulti) {
+            const equiv = (parseFloat(r.total)||0) * refMulti.units;
+            return {...r, total: equiv, _equiv:true};
+          }
+          // 情況2：目標多入，歷史也多入，入數相同 → 直接用原始量
+          // 情況3：目標多入，歷史單入 → 換算成多入等效量（單入×targetUnits）
+          if(targetMulti.isMulti && !refMulti.isMulti) {
+            const equiv = (parseFloat(r.total)||0) / targetUnits;
+            return {...r, total: Math.round(equiv), _equiv:true};
+          }
+          // 其他：同類型直接用原始量
+          return r;
+        });
+      }
+
+      const refs2y  = matchItem(equivPool(hist2y));
+      const refsAll = matchItem(equivPool(histAll));
+      // 計算同期品項數（用於競爭稀釋係數）
+      const nSamePeriod = rows.filter(tr2=>{
+        const rid2=tr2.id.replace('row-','');
+        return getVal(rid2,2)===start && getVal(rid2,3)===end;
+      }).length;
+      const pred=computePred(refs2y,refsAll,disc,orig,sale,type,item,start,nSamePeriod,sku,category);
+      const total=pred.predTotal||0;  // ★ 修正：改用 pred.predTotal（三通路版本 stores 全為0）
+
+      // 上次實際銷量：三層比對優先順序
+      function periodToDate(yr, period){
+        if(!period||!yr) return 0;
+        try{
+          const m=String(period).match(/(\d+)\/(\d+)/);
+          if(!m) return 0;
+          return parseInt(yr)*10000+parseInt(m[1])*100+parseInt(m[2]);
+        }catch(e){return 0;}
+      }
+      function sortByDate(arr){
+        return arr.slice().sort((a,b)=>periodToDate(b.year,b.period)-periodToDate(a.year,a.period));
+      }
+      const validHist=histAll.filter(r=>r.item_name&&parseFloat(r.total)>0);
+
+      // 第一優先：料號＋品名完全一致
+      let lastRec=null, lastLabel='';
+      if(sku){
+        const tier1=sortByDate(validHist.filter(r=>String(r.sku||'').trim()===String(sku).trim()&&r.item_name===item));
+        if(tier1.length>0){lastRec=tier1[0];lastLabel='';}
+      }
+      // 第二優先：料號一致，品名不同
+      if(!lastRec&&sku){
+        const tier2=sortByDate(validHist.filter(r=>String(r.sku||'').trim()===String(sku).trim()&&r.item_name!==item));
+        if(tier2.length>0){lastRec=tier2[0];lastLabel=`(${String(tier2[0].item_name||'').substring(0,6)})`;}
+      }
+      // 第三優先：品名完全一致（料號換了）
+      if(!lastRec){
+        const tier3=sortByDate(validHist.filter(r=>r.item_name===item));
+        if(tier3.length>0){lastRec=tier3[0];lastLabel='(換料號)';}
+      }
+      // 第四優先：品名模糊比對（前3字，僅供參考）
+      if(!lastRec){
+        const kw3=item.replace(/[（(）)\s]/g,'').substring(0,3);
+        if(kw3.length>=2){
+          const tier4=sortByDate(validHist.filter(r=>{
+            const nm=r.item_name.replace(/[（(）)\s]/g,'');
+            return nm.includes(kw3)||kw3.includes(nm.substring(0,2));
+          }));
+          if(tier4.length>0){lastRec=tier4[0];lastLabel='(參考)';}
+        }
+      }
+      const lastActual=lastRec?Math.round(parseFloat(lastRec.total)||0):0;
+      const lastLabelStr=lastLabel;
+      const lastPeriod=lastRec?String(lastRec.period||'').replace(/\n.*/,'').trim():'';
+      const lastYear=lastRec?String(lastRec.year||''):'';  // ★ 上次日期
+
+      items.push({item,sku,start,end,period,year,orig,sale,disc,type,
+                  refs2y:refs2y.slice(0,5),refsAll:refsAll.slice(0,5),
+                  pred,total,lastActual,lastLabel:lastLabelStr,lastPeriod,lastYear,
+                  refCount2y:pred.refCount2y,refCountAll:pred.refCountAll,
+                  pChg:pred.pChg,pAdj:pred.pAdj,
+                  importOrder, category});
+    });
+
+    batchResults=[...items, ...cannotPredictItems];
+    renderBatchResults(items);
+  }catch(err){
+    document.getElementById('results-container').innerHTML=`<div class="alert alert-yellow">預估失敗：${err.message}</div>`;
+  }
+}
+
+function renderBatchResults(items){
+  if(items.length===0){document.getElementById('results-container').innerHTML='<div class="loading">無有效品項</div>';return;}
+  const groups={};
+  items.forEach(it=>{
+    const key=`${it.year}|${it.period}`;
+    if(!groups[key])groups[key]={period:it.period,year:it.year,items:[]};
+    groups[key].items.push(it);
+  });
+
+  let html='';
+  Object.values(groups).forEach((g,gi)=>{
+    const grandTotal=g.items.reduce((a,b)=>a+b.total,0);
+    const grandLast=g.items.reduce((a,b)=>a+(b.lastActual||0),0);
+    const grandDiffPct=grandLast>0?Math.round((grandTotal-grandLast)/grandLast*100):null;
+    const grandDiffLabel=grandDiffPct!==null?`<span class="${Math.abs(grandDiffPct)>30?'col-diff-bad':Math.abs(grandDiffPct)>15?'col-diff-warn':'col-diff-ok'}" style="font-size:12px;margin-left:8px">${grandDiffPct>0?'+':''}${grandDiffPct}% vs上次</span>`:'';
+
+    html+=`<div class="result-group">
+      <div class="result-group-header">
+        <span style="font-weight:500">${g.year} · ${g.period||'（區間未填）'}</span>
+        <span style="font-size:13px;color:#888">共 ${g.items.length} 品項，總預估 <strong>${grandTotal.toLocaleString()}</strong> 件${grandDiffLabel}</span>
+      </div>
+      <div class="result-scroll">
+      <table class="result-table" id="rt-${gi}">
+        <thead><tr>
+          <th class="col-item">品項</th>
+          <th style="min-width:72px;width:72px">活動區間</th>
+          <th style="min-width:40px;width:40px">原價</th>
+          <th style="min-width:40px;width:40px">售價</th>
+          <th style="min-width:36px;width:36px">折扣</th>
+          <th class="col-num">客服</th><th class="col-num">網路</th><th class="col-num">零售</th>
+          <th class="col-total" style="background:#f8f8f8;border-left:2px solid #ddd">合計</th>
+          <th class="col-last" style="background:#f8f8f8;border-left:1px solid #eee">上次</th>
+          <th style="min-width:64px;width:64px;background:#f8f8f8;border-left:1px solid #eee;font-size:10px;color:#888">學習調整</th>
+        </tr></thead>
+        <tbody>
+          ${g.items.map((it,ii)=>{
+            const discWarn=it.disc>1.1?`<span class="disc-warn" title="折扣比>1，請確認原價是否正確">⚠${Math.round(it.disc*100)}%</span>`:`${Math.round(it.disc*100)}%`;
+            const lastActual=it.lastActual||0;
+            const diffPct=lastActual>0?Math.round((it.total-lastActual)/lastActual*100):null;
+            const diffClass=diffPct===null?'':Math.abs(diffPct)>40?'col-diff-bad':Math.abs(diffPct)>20?'col-diff-warn':'col-diff-ok';
+            const diffLabel=diffPct!==null?`<div class="${diffClass}">${diffPct>0?'+':''}${diffPct}%</div>`:'';
+            // 新品警示：無直接歷史（只靠季節回退）
+            const isNewItem=it.pred.isNewItem || it.refCountAll===0;
+            const isCatEstimate=it.pred.isNewItem && it.refCountAll===0;
+            const isSeasonFallback=it.refCountAll>0&&it.refCount2y===0&&it.refCountAll<=20;
+            // 可信度評級
+            const conf = it.refCount2y>=4?'高':it.refCount2y>=2?'中':it.refCount2y>=1?'低':'極低';
+            const confColor = conf==='高'?'#375623':conf==='中'?'#185FA5':conf==='低'?'#854F0B':'#A32D2D';
+            const confRange = conf==='高'?'±15%':conf==='中'?'±25%':conf==='低'?'±40%':'±60%';
+            const itemWarn=isCatEstimate
+              ?`<div style="font-size:10px;color:#854F0B;margin-top:2px">⚠ 新品，以「${it.pred.category||'同類'}」價格帶估算，誤差可能 ±40%</div>`
+              :isNewItem
+              ?`<div style="font-size:10px;color:#A32D2D;margin-top:2px">⚠ 新品無歷史，誤差可能 ±60%</div>`
+              :isSeasonFallback
+              ?`<div style="font-size:10px;color:#854F0B;margin-top:2px">△ 以季節折扣回退估算，誤差可能 ±40%</div>`
+              :`<div style="font-size:10px;color:${confColor};margin-top:2px">可信度 ${conf}（近2年${it.refCount2y}筆，誤差約 ${confRange}）</div>`;
+            // 季節提示：同品項有其他季節的歷史，本次季節不同
+            const rowBg=isNewItem?'background:#fff8f8;':'';
+            return`<tr style="${rowBg}">
+              <td class="col-item" title="${it.item}" style="${rowBg}">
+                <div style="font-size:12px;white-space:normal;word-break:break-all;line-height:1.4">${it.item}</div>
+                <div style="font-size:10px;color:#aaa;margin-top:1px">${it.sku||''}</div>
+                ${itemWarn}
+              </td>
+              <td style="font-size:11px;width:72px;white-space:nowrap">
+                ${it.period||'—'}
+                ${it.type==='flash'?'<div style="font-size:9px;color:#A32D2D;font-weight:500">⚡快閃</div>':''}
+              </td>
+              <td style="font-size:11px;width:40px;text-align:right">${it.orig||''}</td>
+              <td style="font-size:11px;width:40px;text-align:right;font-weight:500">${it.sale||''}</td>
+              <td style="font-size:11px;width:36px">${discWarn}</td>
+              <td class="col-num">${it.pred.channels?.['客服']||0}</td><td class="col-num">${it.pred.channels?.['網路']||0}</td><td class="col-num">${it.pred.channels?.['零售']||0}</td>
+              <td class="col-total" style="background:#f8fff8;border-left:2px solid #ddd">
+                <span class="editable-total" id="et-${gi}-${ii}" onclick="startEditTotal(${gi},${ii})" title="點擊直接修改（自動進位至5的倍數），各店等比例調整">${it.total}</span>
+                <div id="adj-${gi}-${ii}" style="min-height:14px"></div>
+              </td>
+              <td class="col-last" style="background:#fff;border-left:1px solid #eee">
+                ${lastActual>0?lastActual:'—'}
+                ${it.lastPeriod?`<div style="font-size:10px;color:#aaa">${it.lastYear?it.lastYear+'／':''}${it.lastPeriod}${it.lastLabel?' '+it.lastLabel:''}</div>`:(it.lastLabel?`<div style="font-size:10px;color:#aaa">${it.lastLabel}</div>`:'')}
+                ${diffLabel}
+              </td>
+              <td style="background:#fff;border-left:1px solid #eee;font-size:10px;text-align:center;padding:4px 3px">
+                ${it.pred.modelMult && it.pred.modelMult!==1.0
+                  ? `<span style="color:${it.pred.modelMult>1?'#375623':'#A32D2D'};font-weight:500">${it.pred.modelMult>1?'+':''}${Math.round((it.pred.modelMult-1)*100)}%</span>
+                     ${it.pred.modelDetail&&it.pred.modelDetail.length?`<div style="color:#aaa;font-size:9px;margin-top:1px">${it.pred.modelDetail.join('<br>')}</div>`:''}`
+                  : `<span style="color:#aaa">—</span>`}
+              </td>
+            </tr>`;
+          }).join('')}
+          <tr class="total-row" style="display:none">
+            <td class="col-item" style="background:#f4f4f4">各店合計</td>
+            <td colspan="4" style="background:#f4f4f4"></td>
+            <td class="col-num">${g.items.reduce((a,it)=>a+(it.pred.channels?.['客服']||0),0)}</td><td class="col-num">${g.items.reduce((a,it)=>a+(it.pred.channels?.['網路']||0),0)}</td><td class="col-num">${g.items.reduce((a,it)=>a+(it.pred.channels?.['零售']||0),0)}</td>
+            <td class="col-total" style="background:#eef6ee;border-left:2px solid #ddd" id="gt-${gi}">${grandTotal}</td>
+            <td class="col-last" style="background:#f4f4f4;border-left:1px solid #eee">${grandLast>0?grandLast:'—'}</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>`;
+  });
+  document.getElementById('results-container').innerHTML=html;
+}
+
+function startEditTotal(gi,ii){
+  const el=document.getElementById(`et-${gi}-${ii}`);
+  const oldVal=parseInt(el.textContent);
+  el.classList.add('editing');
+  el.setAttribute('contenteditable','true');
+  el.focus();
+  // 選取全部文字
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+
+  function finish(){
+    el.removeAttribute('contenteditable');
+    el.classList.remove('editing');
+    const rawVal=parseInt(el.textContent)||oldVal;
+    const newVal=roundTo5(rawVal); // 強制進位到5的倍數
+    el.textContent=newVal;
+    if(newVal===oldVal)return;
+    // 等比例調整各店
+    const ratio=newVal/oldVal;
+    const groups=Object.values(groupedResults());
+    if(groups[gi]&&groups[gi].items[ii]){
+      const item=groups[gi].items[ii];
+      // 記錄人工調整前的原始預估（只記錄第一次調整）
+      if(!item.systemTotal) item.systemTotal=oldVal;
+      item.humanTotal=newVal;
+      item.humanAdjusted=true;
+      // ★ 三通路：等比例調整各通路
+      CHANNELS.forEach(ch=>{if(item.pred.channels)item.pred.channels[ch]=Math.max(0,roundTo5((item.pred.channels[ch]||0)*ratio));});
+      item.total=newVal;
+      // 更新三通路欄位
+      const row=el.closest('tr');
+      const chCells=row.querySelectorAll('.col-num');
+      ['客服','網路','零售'].forEach((ch,i)=>{if(chCells[i])chCells[i].textContent=item.pred.channels?.[ch]||0;});
+      // 更新人工調整標記
+      const adjBadge=document.getElementById(`adj-${gi}-${ii}`);
+      if(adjBadge){
+        const diff=Math.round((newVal-item.systemTotal)/item.systemTotal*100);
+        adjBadge.innerHTML=`<span style="font-size:10px;color:#854F0B" title="原始預估${item.systemTotal}，人工調整為${newVal}">✏️${diff>0?'+':''}${diff}%</span>`;
+      }
+      // 更新合計列
+      updateGroupTotal(gi,groups[gi]);
+    }
+  }
+  el.addEventListener('blur',finish,{once:true});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}if(e.key==='Escape'){el.textContent=oldVal;el.blur();}});
+}
+
+function groupedResults(){
+  const groups={};
+  batchResults.forEach(it=>{
+    const key=`${it.year}|${it.period}`;
+    if(!groups[key])groups[key]={period:it.period,year:it.year,items:[]};
+    groups[key].items.push(it);
+  });
+  return groups;
+}
+
+function updateGroupTotal(gi,g){
+  const grandTotal=g.items.reduce((a,b)=>a+b.total,0);
+  const el=document.getElementById(`gt-${gi}`);
+  if(el)el.textContent=grandTotal;
+}
+
+// 匯出CSV（相容本機file://環境，UTF-8 BOM確保Excel正確顯示中文）
+function exportResults(){
+  if(batchResults.length===0){alert('尚無預估結果');return;}
+
+  // 欄位定義
+  const header=['年份','活動區間','料號','會員獨享品項','原價','優惠價','折扣比',
+    '客服','網路','零售','總計','金額貢獻','系統預估','學習調整'];
+
+  const escapeCSV=(v)=>{
+    const s=String(v===null||v===undefined?'':v);
+    // 含逗號、換行、引號時加雙引號包覆
+    return (s.includes(',')||s.includes('\n')||s.includes('"'))
+      ? '"'+s.replace(/"/g,'""')+'"'
+      : s;
+  };
+
+  const rows=[header];
+
+  // 按匯入原始順序排列
+  const sorted=[...batchResults].sort((a,b)=>(a.importOrder||999)-(b.importOrder||999));
+
+  sorted.forEach(it=>{
+    if(it._cannotPredict){
+      // 無法預估（特價未設定）：輸出空白列，保留品名和料號
+      rows.push([
+        it.year||'', it.period||'', it.sku||'', it.item,
+        it.orig||'', it.sale||'', '',
+        '','','',
+        '','','','（特價未設定，待確認）'
+      ]);
+      return;
+    }
+    const chCs=Math.round(it.pred.channels?.['客服']||0);
+    const chWeb=Math.round(it.pred.channels?.['網路']||0);
+    const chRetail=Math.round(it.pred.channels?.['零售']||0);
+    const total=Math.round(it.total);
+    const amount=Math.round(it.total*it.sale);
+    const adj=(it.pred.modelDetail||[]).join(' | ');
+    rows.push([
+      it.year, it.period, it.sku||'', it.item,
+      it.orig||'', it.sale,
+      parseFloat(it.disc.toFixed(4)),
+      chCs, chWeb, chRetail, total, amount,
+      Math.round(it.pred.baseMed||0), adj
+    ]);
+  });
+
+  // 加總行（只加總有預估的品項）
+  const predictable=sorted.filter(it=>!it._cannotPredict);
+  const totRow=['','','','【各通路合計】','','','',
+    Math.round(predictable.reduce((a,it)=>a+(it.pred.channels?.['客服']||0),0)),
+    Math.round(predictable.reduce((a,it)=>a+(it.pred.channels?.['網路']||0),0)),
+    Math.round(predictable.reduce((a,it)=>a+(it.pred.channels?.['零售']||0),0)),
+    Math.round(predictable.reduce((a,b)=>a+b.total,0)),
+    Math.round(predictable.reduce((a,it)=>a+it.total*it.sale,0)),
+    '',''];
+  rows.push(totRow);
+
+  // 轉CSV字串，加UTF-8 BOM（\uFEFF）讓Excel正確顯示中文
+  const csv='\uFEFF'+rows.map(r=>r.map(escapeCSV).join(',')).join('\r\n');
+
+  // 建立下載連結
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const today=new Date().toISOString().split('T')[0];
+  a.href=url;
+  a.download=`會員獨享預估_${today}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function saveAllPredictions(){
+  if(batchResults.length===0){alert('尚無預估結果');return;}
+  try{
+    // 先查詢已存在的預估（同年份+區間），避免重複建立
+    const years=[...new Set(batchResults.map(it=>it.year))];
+    const periods=[...new Set(batchResults.map(it=>it.period))];
+    let existingPreds=[];
+    try{
+      existingPreds=await sb(`/predictions?select=id,sku,year,period,item_name&year=in.(${years.join(',')})&order=created_at.desc`);
+    }catch(e){}
+
+    let inserted=0, updated=0;
+    for(const it of batchResults){
+      const d={year:it.year,period:it.period,sku:it.sku,item_name:it.item,
+               original_price:it.orig,sale_price:it.sale,discount_ratio:it.disc};
+      // ★ 三通路預估欄位
+      d.pred_cs = it.pred.channels?.['客服']||0;
+      d.pred_web = it.pred.channels?.['網路']||0;
+      d.pred_retail = it.pred.channels?.['零售']||0;
+      d.pred_total=it.total;
+      d.system_total=it.systemTotal||it.total;
+      d.human_adjusted=it.humanAdjusted||false;
+
+      // 尋找是否已有相同 sku+year+period 的紀錄
+      const existing=existingPreds.find(p=>{
+        const sameSku=it.sku&&p.sku&&it.sku===p.sku;
+        const sameName=p.item_name===it.item;
+        const samePeriod=p.period===it.period;
+        const sameYear=Math.round(p.year)===Math.round(it.year);
+        return sameYear&&samePeriod&&(sameSku||sameName);
+      });
+
+      if(existing){
+        // 已存在 → PATCH 更新（不建立重複）
+        await sb(`/predictions?id=eq.${existing.id}`,{
+          method:'PATCH',body:JSON.stringify(d),prefer:'return=minimal'});
+        updated++;
+      } else {
+        // 不存在 → POST 新增
+        await sb('/predictions',{method:'POST',body:JSON.stringify(d),prefer:'return=minimal'});
+        inserted++;
+      }
+    }
+    const adjCount=batchResults.filter(it=>it.humanAdjusted).length;
+    const parts=[];
+    if(inserted>0) parts.push(`新增 ${inserted} 筆`);
+    if(updated>0)  parts.push(`更新 ${updated} 筆`);
+    const msg=`儲存完成（${parts.join('、')}）${adjCount>0?`，其中 ${adjCount} 筆含人工調整`:''}。`;
+    alert(msg);
+  }catch(e){alert('儲存失敗：'+e.message);}
+}
+
+// ===== 匯入實際銷量Excel =====
+
+async function upsertHistory(row){
+  const histData=buildHistData(row);
+  try{
+    await sb('/sales_history',{method:'POST',body:JSON.stringify(histData),prefer:'return=minimal'});
+    return true;
+  }catch(e){return false;}
+}
+
+async function updateHistory(id, row){
+  const histData=buildHistData(row);
+  try{
+    await sb(`/sales_history?id=eq.${id}`,{method:'PATCH',body:JSON.stringify(histData),prefer:'return=minimal'});
+    return true;
+  }catch(e){return false;}
+}
+
+function buildHistData(row){
+  const d={
+    year:row.year,period:row.period,
+    sku:row.sku||null,
+    sku_d:row.sku_d||null,   // ★ D欄促銷料號
+    sku_e:row.sku_e||null,   // ★ E欄SAP料號
+    item_name:row.item_name,
+    original_price:row.original_price,sale_price:row.sale_price,
+    discount_ratio:row.discount_ratio,total:row.total,
+    activity_type:'member_only',
+    // ★ 主題週標籤 → 排除學習（避免主題加持的異常高銷量影響預估基準）
+    exclude_learning: (()=>{
+      const lbl = String(row.label||'').trim();
+      if(!lbl) return false;  // 無標籤：正常學習
+      const KEEP = ['快閃','售完','限量','可供'];  // 這些標籤不排除
+      if(KEEP.some(k=>lbl.includes(k))) return false;
+      return true;  // 其他標籤（主題週）→ 排除
+    })(),
+    // ★ 三通路欄位
+    ch_cs:row.ch_cs||0,ch_web:row.ch_web||0,ch_retail:row.ch_retail||0
+  };
+  STORES.forEach((s,i)=>d[SCOLS[i]]=row.stores[s]||0);
+  return d;
+}
+
+async function importActualsExcel(input){
+  const file=input.files[0]; if(!file)return;
+  // ★ 修正：匯入前強制清除歷史快取，確保去重邏輯查詢真實 DB 狀態
+  historyCache=null; history2yCache=null;
+  let XLSX=window.XLSX;
+  if(!XLSX){
+    for(let i=0;i<15;i++){
+      await new Promise(r=>setTimeout(r,200));
+      XLSX=window.XLSX;
+      if(XLSX)break;
+    }
+  }
+  if(!XLSX){alert('Excel功能載入失敗，請確認網路連線後重新整理頁面');return;}
+  const logEl=document.getElementById('import-actuals-log');
+  logEl.style.display='block';
+  logEl.innerHTML='<div class="alert alert-blue">讀取中...</div>';
+
+  try{
+    const buf=await file.arrayBuffer();
+    const wb=XLSX.read(buf,{type:'array',cellDates:false});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const data=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+    if(data.length<2){alert('檔案無資料');return;}
+
+    // ★ 三通路格式偵測：自動找含「年份」的那一列作為標題列（支援第1列或第2列）
+    let headerRowIdx=0;
+    for(let ri=0;ri<Math.min(3,data.length);ri++){
+      if(data[ri]&&data[ri].some(h=>String(h||'').trim()==='年份')){headerRowIdx=ri;break;}
+    }
+    const headers=data[headerRowIdx];
+    const dataStartIdx=headerRowIdx+1;
+
+    const ci={};
+    headers.forEach((h,i)=>{
+      const hs=String(h||'').trim();
+      if(hs==='年份')ci.year=i;
+      // 支援「活動區間」（18門市格式）與「活動期間」（三通路格式）
+      if(hs==='活動區間'||hs==='活動期間')ci.period=i;
+      // 支援「料號」與「促銷料號」
+      if(hs==='料號'||hs==='促銷料號')ci.sku=i;
+      if(hs==='SAP'||hs==='sap')ci.sap=i;
+      // 支援「會員獨享品項」與「品名」
+      if(hs==='會員獨享品項'||hs==='品名')ci.item=i;
+      if(hs==='原價')ci.orig=i;
+      // 支援「優惠價」與「特價」
+      if(hs==='優惠價'||hs==='特價')ci.sale=i;
+      // 支援「折扣比」與「折扣」
+      if(hs==='折扣比'||hs==='折扣')ci.disc=i;
+      if(hs==='總計'||hs==='合計')ci.total=i;
+      if(hs==='大類'||hs==='主分類')ci.category=i;
+      if(hs==='活動標籤')ci.label=i;  // ★ 主題週標籤
+    });
+
+    // ★ 三通路欄位偵測：找「客服」「網路」「零售」
+    const THREE_CH=['客服','網路','零售'];
+    const threeChCI={};
+    const isThreeChannel=THREE_CH.every(ch=>{
+      const idx=headers.findIndex(h=>String(h||'').trim()===ch);
+      if(idx>=0){threeChCI[ch]=idx;return true;}
+      return false;
+    });
+
+    // 18門市欄位
+    const storeCI={};
+    STORES.forEach(s=>{
+      const idx=headers.findIndex(h=>String(h||'').trim()===s);
+      if(idx>=0)storeCI[s]=idx;
+    });
+
+    if(isThreeChannel){
+      logEl.innerHTML=`<div class="alert alert-blue">偵測到三通路格式（客服／網路／零售），讀取中...</div>`;
+    }
+
+    // ── 讀取全部資料列 ──
+    const allRows=[];
+    for(let i=dataStartIdx;i<data.length;i++){
+      const r=data[i];
+      const item=String(r[ci.item]||'').trim();
+      const period=String(r[ci.period]||'').trim();
+      const year=parseFloat(r[ci.year]);
+      if(!item||!period||isNaN(year))continue;
+
+      // ★ 三通路格式：stores 全部填 0，total 用「合計」欄；另存三通路銷量
+      const storeVals={};
+      if(isThreeChannel){
+        STORES.forEach(s=>{storeVals[s]=0;});
+      } else {
+        STORES.forEach(s=>{storeVals[s]=parseFloat(r[storeCI[s]])||0;});
+      }
+
+      const rowTotal=isThreeChannel
+        ? (parseFloat(r[threeChCI['客服']])||0)+(parseFloat(r[threeChCI['網路']])||0)+(parseFloat(r[threeChCI['零售']])||0)
+        : parseFloat(r[ci.total])||0;
+
+      allRows.push({
+        year,period,
+        sku_d:String(r[ci.sku]||'').trim(),   // D欄促銷料號
+        sku_e:ci.sap!==undefined?String(r[ci.sap]||'').trim():'',  // E欄SAP料號
+        sku:String(r[ci.sku]||'').trim()||(ci.sap!==undefined?String(r[ci.sap]||'').trim():''),  // 相容用（D優先）
+        item_name:item,
+        category:ci.category!==undefined?String(r[ci.category]||'').trim():null,
+        label:ci.label!==undefined?String(r[ci.label]||'').trim():'',  // ★ 活動標籤
+        original_price:parseFloat(r[ci.orig])||null,
+        sale_price:parseFloat(r[ci.sale])||null,
+        discount_ratio:parseFloat(r[ci.disc])||null,
+        total:rowTotal,
+        stores:storeVals,
+        // 三通路額外資訊（寫入備註欄位，供未來分析）
+        ...(isThreeChannel&&{
+          ch_cs:parseFloat(r[threeChCI['客服']])||0,
+          ch_web:parseFloat(r[threeChCI['網路']])||0,
+          ch_retail:parseFloat(r[threeChCI['零售']])||0
+        })
+      });
+    }
+
+
+    // ★ 修正：Excel 內部合併加總（同品名+期間+料號+特價 → 多筆合為一筆，避免跨週活動遺漏銷量）
+    const mergeMap={};
+    for(const row of allRows){
+      const key=`${row.year}|${row.period}|${row.sku}|${row.item_name}|${row.sale_price||0}`;
+      if(mergeMap[key]){
+        const ex=mergeMap[key];
+        ex.total+=row.total;
+        if(isThreeChannel){
+          ex.ch_cs=(ex.ch_cs||0)+(row.ch_cs||0);
+          ex.ch_web=(ex.ch_web||0)+(row.ch_web||0);
+          ex.ch_retail=(ex.ch_retail||0)+(row.ch_retail||0);
+        } else {
+          STORES.forEach(s=>{ex.stores[s]=(ex.stores[s]||0)+(row.stores[s]||0);});
+        }
+      } else {
+        mergeMap[key]={...row, stores:{...row.stores}};
+      }
+    }
+    const mergedRows=Object.values(mergeMap);
+    const mergedCount=allRows.length-mergedRows.length;
+    // ── 讀取待回饋的預估（優先比對） ──
+    logEl.innerHTML=`<div class="alert alert-blue">讀取 ${allRows.length} 筆${mergedCount>0?`，合併跨列 ${mergedCount} 筆 → ${mergedRows.length} 筆`:""}，載入待回饋預估中...</div>`;
+    const preds=await sb('/predictions?select=*&order=created_at.desc&limit=500');
+    const acts=await sb('/actuals?select=prediction_id');
+    const donePredIds=new Set(acts.map(a=>a.prediction_id));
+    const pendingPreds=preds.filter(p=>!donePredIds.has(p.id));
+
+    // ── 只針對「待回饋預估」的年份+區間進行篩選比對 ──
+    // 找出所有待回饋的 year+period 組合
+    const pendingKeys=new Set(pendingPreds.map(p=>`${p.year}|${p.period}`));
+    // 從 Excel 中只取符合待回饋的資料，其餘只做歷史更新
+    const matchCandidates=mergedRows.filter(r=>pendingKeys.has(`${r.year}|${r.period}`));
+    const histOnlyRows=mergedRows.filter(r=>!pendingKeys.has(`${r.year}|${r.period}`));
+
+    // 進度條更新函式
+    function updateProgress(done, total, msg=''){
+      const pct=total>0?Math.round(done/total*100):0;
+      logEl.innerHTML=`<div class="alert alert-blue">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+          <span>${msg||'處理中...'}</span>
+          <span style="font-weight:500">${done}/${total} 筆（${pct}%）</span>
+        </div>
+        <div style="background:#cde;border-radius:4px;height:10px;overflow:hidden">
+          <div style="background:#2E75B6;height:100%;width:${pct}%;transition:width 0.2s;border-radius:4px"></div>
+        </div>
+      </div>`;
+    }
+
+    logEl.innerHTML=`<div class="alert alert-blue">
+      共 ${mergedRows.length} 筆資料（原始 ${allRows.length} 筆），其中 <strong>${matchCandidates.length}</strong> 筆與待回饋預估相符，
+      其餘 <strong>${histOnlyRows.length}</strong> 筆更新歷史資料庫。
+      <div style="margin-top:4px;font-size:11px;color:#185FA5">開始處理...</div>
+    </div>`;
+
+    let matched=0, histUpdated=0, histInserted=0, skipped=0;
+    const anomaliesAll=[];
+    let processed=0;
+    const total=matchCandidates.length+histOnlyRows.length;
+
+    // ── Step 1：比對待回饋的品項（精確：年份+區間+料號/品名）──
+    for(const row of matchCandidates){
+      // 精確比對：年份 + 區間 + (料號完全一致 OR 品名完全一致)
+      const pred=pendingPreds.find(p=>{
+        if(donePredIds.has(p.id))return false;
+        const sameYear=Math.round(p.year)===Math.round(row.year);
+        const samePeriod=p.period===row.period||
+          (p.period&&row.period&&p.period.replace(/\s/g,'')===row.period.replace(/\s/g,''));
+        const sameSku=row.sku&&p.sku&&row.sku===p.sku;
+        const sameItem=p.item_name===row.item_name||
+          (p.item_name&&row.item_name&&(
+            p.item_name.includes(row.item_name.substring(0,4))||
+            row.item_name.includes(p.item_name.substring(0,4))
+          ));
+        return sameYear&&samePeriod&&(sameSku||sameItem);
+      });
+
+      if(pred){
+        const actData={
+          prediction_id:pred.id,year:row.year,period:row.period,
+          sku:row.sku,item_name:row.item_name,actual_total:row.total
+        };
+        STORES.forEach((s,i)=>actData[ACOLS[i]]=row.stores[s]||0);
+        try{
+          const [act]=await sb('/actuals',{method:'POST',body:JSON.stringify(actData)});
+          donePredIds.add(pred.id);
+          matched++;
+          const threshold=settings.threshold/100;
+          // ★ 三通路格式：改用總量比對，不做門市級異常偵測（門市欄全為0，比對無意義）
+          if(isThreeChannel){
+            const pv=parseFloat(pred.pred_total)||0;
+            const av=row.total||0;
+            if(pv>=(settings.minQty||20)&&Math.abs(av-pv)/pv>threshold){
+              anomaliesAll.push({actuals_id:act.id,store_name:'總量',predicted:pv,actual:av,
+                deviation_pct:Math.round((av-pv)/pv*100)});
+            }
+          } else {
+            STORES.forEach((s,i)=>{
+              const pv=parseFloat(pred[PCOLS[i]])||0;
+              const av=row.stores[s]||0;
+              if(pv>=(settings.minQty||20)&&Math.abs(av-pv)/pv>threshold){
+                anomaliesAll.push({actuals_id:act.id,store_name:s,predicted:pv,actual:av,
+                  deviation_pct:Math.round((av-pv)/pv*100)});
+              }
+            });
+          }
+        }catch(e){skipped++;}
+      } else {
+        // 有區間但找不到預估 → 寫入歷史
+        await upsertHistory(row);
+        histInserted++;
+      }
+      processed++;
+      if(processed%5===0||processed===matchCandidates.length){
+        updateProgress(processed, total, `配對回饋中（已配對 ${matched} 筆）`);
+      }
+    }
+
+    // ── Step 2：非待回饋區間的資料 → 批次 upsert 歷史資料庫 ──
+    // 用「年份+活動區間+料號+優惠價」作為唯一識別，避免同料號不同售價被誤判重複
+    let existingMap={};
+    try{
+      // ★ 修正：強制清除快取，確保從真實 DB 查詢（不受之前呼叫 getHistory 的快取影響）
+      historyCache=null; history2yCache=null;
+      const existRows=await fetchAllHistory(); // 分頁取得全部，不受1000筆限制
+      existRows.forEach(r=>{
+        const saleKey=`${r.year}|${r.period}|${r.sku||''}|${r.sale_price||0}`;
+        existingMap[saleKey]={id:r.id,total:parseFloat(r.total)||0,hasChannel:(parseFloat(r.ch_cs)||0)+(parseFloat(r.ch_web)||0)+(parseFloat(r.ch_retail)||0)>0};
+      });
+    }catch(e){}
+
+    // 合併層（mergeMap）已處理重複，不需再去重
+    // 分類：需要新增 vs 需要更新（缺三通路欄位）vs 跳過
+    const toInsert=[];
+    const toUpdate=[];
+    for(const row of histOnlyRows){
+      const saleKey=`${row.year}|${row.period}|${row.sku||''}|${row.sale_price||0}`;
+      const existing=existingMap[saleKey];
+      if(existing){
+        if(existing.total>0 && existing.hasChannel) skipped++;   // 已有完整資料，跳過
+        else toUpdate.push({id:existing.id,row});  // 舊空白或缺三通路欄位，需更新
+      } else {
+        toInsert.push(row);  // 全新，需新增
+      }
+    }
+
+    // 批次新增（每批 50 筆，大幅減少 API 請求數）
+    const BATCH=50;
+    for(let i=0;i<toInsert.length;i+=BATCH){
+      const batch=toInsert.slice(i,i+BATCH).map(row=>buildHistData(row));
+      try{
+        await sb('/sales_history',{method:'POST',body:JSON.stringify(batch),prefer:'return=minimal'});
+        histInserted+=batch.length;
+      }catch(e){skipped+=batch.length;}
+      processed+=batch.length;
+      updateProgress(processed,total,`批次寫入歷史資料庫（${histInserted} 筆新增）`);
+    }
+
+    // ★ 逐筆 PATCH 更新（用 id 精確定位），每5筆更新一次進度條
+    for(const {id,row} of toUpdate){
+      const ok=await updateHistory(id,row);
+      if(ok) histInserted++; else skipped++;
+      processed++;
+      if(processed%5===0||processed===total)
+        updateProgress(processed,total,`更新歷史資料庫（${histInserted} 筆完成）`);
+    }
+
+    historyCache=null; history2yCache=null;
+    if(anomaliesAll.length>0){
+      await sb('/anomalies',{method:'POST',body:JSON.stringify(anomaliesAll),prefer:'return=minimal'});
+    }
+
+    logEl.innerHTML=`<div class="alert alert-green">
+      ✅ 匯入完成！<br>
+      配對回饋：<strong>${matched}</strong> 筆（${pendingPreds.length} 筆待回饋中配對到 ${matched} 筆）<br>
+      歷史資料新增：<strong>${histInserted}</strong> 筆　略過重複（DB已存在）：<strong>${skipped}</strong> 筆${mergedCount>0?`　跨列合併加總：<strong>${mergedCount}</strong> 筆`:''}<br>
+      ${anomaliesAll.length>0?`<span style="color:#A32D2D">⚠️ 偵測到 ${anomaliesAll.length} 個門市異常，請至「異常檢視」說明原因。</span>`:''}
+    </div>`;
+    loadFeedbackList();
+    setTimeout(()=>trainModel(),800);
+  }catch(e){
+    logEl.innerHTML=`<div class="alert alert-red">匯入失敗：${e.message}</div>`;
+  }
+  input.value='';
+}
+
+// ===== 回饋 =====
+async function loadFeedbackList(){
+  try{
+    const preds=await sb('/predictions?select=id,year,period,item_name,pred_total&order=created_at.desc&limit=50');
+    const acts=await sb('/actuals?select=prediction_id');
+    const done=new Set(acts.map(a=>a.prediction_id));
+    const pending=preds.filter(p=>!done.has(p.id));
+    const el=document.getElementById('feedback-list');
+    if(pending.length===0){el.innerHTML='<div class="loading">目前無待回饋的活動</div>';return;}
+    el.innerHTML=pending.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0">
+      <div><span style="font-weight:500">${p.year} ${p.period}</span><span style="color:#888;margin-left:8px;font-size:13px">${p.item_name}</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#aaa">預估${Math.round(p.pred_total||0)}件</span>
+      <button class="btn btn-sm" onclick="openFeedback(${p.id},'${String(p.year)+' '+p.period+' · '+p.item_name}')">輸入實際銷量</button></div>
+    </div>`).join('');
+  }catch(e){document.getElementById('feedback-list').innerHTML=`<div class="loading">載入失敗：${e.message}</div>`;}
+}
+
+async function openFeedback(id,title){
+  currentFeedbackId=id;
+  document.getElementById('feedback-title').textContent=title;
+  let pred=null;
+  try{[pred]=await sb(`/predictions?id=eq.${id}&select=*`);}catch(e){}
+  document.getElementById('feedback-stores').innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`+
+    CHANNELS.map((ch,i)=>{
+      const pv=pred?Math.round(parseFloat(pred[CH_PCOLS[i]])||0):0;
+      return`<div class="form-group"><label>${ch}（預估：${pv}）</label><input type="number" id="fb-${i}" value="0" min="0"></div>`;
+    }).join('')+'</div>';
+  document.getElementById('feedback-form').style.display='block';
+  document.getElementById('feedback-form').scrollIntoView({behavior:'smooth'});
+}
+
+// 人工洞察 Modal 狀態
+let pendingInsightData = null;
+
+async function submitFeedback(){
+  if(!currentFeedbackId)return;
+  const vals=CHANNELS.map((_,i)=>parseFloat(document.getElementById('fb-'+i).value)||0);
+  const total=vals.reduce((a,b)=>a+b,0);
+  try{
+    const[pred]=await sb(`/predictions?id=eq.${currentFeedbackId}&select=*`);
+    const d={prediction_id:currentFeedbackId,year:pred.year,period:pred.period,sku:pred.sku,item_name:pred.item_name,actual_total:total};
+    // ★ 三通路實際銷量
+    CHANNELS.forEach((ch,i)=>d[CH_ACOLS[i]]=vals[i]);
+    const[act]=await sb('/actuals',{method:'POST',body:JSON.stringify(d)});
+
+    // ── 學習閉環：回饋同時寫入 sales_history ──
+    const histData={
+      year:pred.year, period:pred.period, sku:pred.sku||null,
+      item_name:pred.item_name,
+      original_price:pred.original_price, sale_price:pred.sale_price,
+      discount_ratio:pred.discount_ratio, total, activity_type:'member_only',
+      exclude_learning:false,
+      ch_cs:vals[0], ch_web:vals[1], ch_retail:vals[2]
+    };
+    await sb('/sales_history',{method:'POST',body:JSON.stringify(histData),prefer:'return=minimal'});
+    historyCache=null; history2yCache=null;
+
+    // ── 偵測異常 ──
+    const threshold=settings.threshold/100;
+    const anomalies=[];
+    // ★ 三通路異常偵測
+    CHANNELS.forEach((ch,i)=>{
+      const p=parseFloat(pred[CH_PCOLS[i]])||0; const a=vals[i];
+      if(p>=(settings.minQty||20)&&Math.abs(a-p)/p>threshold)
+        anomalies.push({actuals_id:act.id,store_name:ch,predicted:p,actual:a,deviation_pct:Math.round((a-p)/p*100)});
+    });
+    if(anomalies.length>0){
+      await sb('/anomalies',{method:'POST',body:JSON.stringify(anomalies),prefer:'return=minimal'});
+    }
+
+    // ── 人工調整準確度比較 ──
+    const systemTotal=parseFloat(pred.system_total)||parseFloat(pred.pred_total)||0;
+    const humanTotal=parseFloat(pred.pred_total)||0; // pred_total 是最終（可能已人工調整）
+    const wasHumanAdjusted=pred.human_adjusted===true||pred.human_adjusted==='true';
+    const actual=total;
+
+    if(wasHumanAdjusted && systemTotal>0 && humanTotal!==systemTotal && actual>0){
+      const errSystem=Math.abs(actual-systemTotal)/actual;
+      const errHuman=Math.abs(actual-humanTotal)/actual;
+      const humanWon=errHuman < errSystem;
+      const diffPct=Math.round((errSystem-errHuman)*100);
+
+      if(humanWon && diffPct>=5){
+        // 人工比系統準至少5%，彈出詢問
+        pendingInsightData={
+          prediction_id:currentFeedbackId,
+          actuals_id:act.id,
+          item_name:pred.item_name,
+          period:pred.period,
+          year:pred.year,
+          system_total:systemTotal,
+          human_total:humanTotal,
+          actual_total:actual,
+          system_error_pct:Math.round(errSystem*100),
+          human_error_pct:Math.round(errHuman*100),
+          improvement_pct:diffPct
+        };
+        // 稍後顯示 Modal（讓主流程先完成）
+        setTimeout(()=>showInsightModal(),300);
+      } else if(!humanWon && errHuman>errSystem+0.05){
+        // 系統比人工準，靜默記錄
+        try{
+          await sb('/human_insights',{method:'POST',prefer:'return=minimal',
+            body:JSON.stringify({prediction_id:currentFeedbackId,actuals_id:act.id,
+              item_name:pred.item_name,period:pred.period,year:pred.year,
+              system_total:systemTotal,human_total:humanTotal,actual_total:actual,
+              system_error_pct:Math.round(errSystem*100),human_error_pct:Math.round(errHuman*100),
+              winner:'system',reasons:null,note:'系統較準，自動記錄'})});
+        }catch(e2){}
+      }
+    }
+
+    document.getElementById('feedback-form').style.display='none';
+    loadFeedbackList();
+    setTimeout(()=>trainModel(),500);
+
+    if(anomalies.length>0){
+      alert(`回饋成功！發現 ${anomalies.length} 家門市偏差超過${settings.threshold}%，請至「異常檢視」說明原因。`);
+    } else if(!wasHumanAdjusted){
+      alert('回饋成功！資料已納入學習。');
+    }
+  }catch(e){alert('送出失敗：'+e.message);}
+}
+
+function showInsightModal(){
+  if(!pendingInsightData) return;
+  const d=pendingInsightData;
+  const modal=document.getElementById('human-insight-modal');
+  const summary=document.getElementById('insight-summary');
+  summary.innerHTML=`
+    品項：<strong>${d.item_name}</strong>　${d.year} ${d.period}<br>
+    系統預估：<span style="color:#A32D2D">${d.system_total} 件</span>　→　你調整為：<span style="color:#185FA5">${d.human_total} 件</span>　→　實際：<strong>${d.actual_total} 件</strong><br>
+    系統誤差 <span style="color:#A32D2D">${d.system_error_pct}%</span>，你的誤差 <span style="color:#375623">${d.human_error_pct}%</span>，
+    你的判斷比系統準了 <strong style="color:#375623">${d.improvement_pct}%</strong>！
+  `;
+  // 清除上次的選擇
+  document.querySelectorAll('#insight-reasons input').forEach(cb=>cb.checked=false);
+  document.getElementById('insight-note').value='';
+  modal.style.display='flex';
+}
+
+function dismissInsight(){
+  document.getElementById('human-insight-modal').style.display='none';
+  pendingInsightData=null;
+}
+
+async function saveInsight(){
+  if(!pendingInsightData) return;
+  const reasons=Array.from(document.querySelectorAll('#insight-reasons input:checked')).map(cb=>cb.value);
+  const note=document.getElementById('insight-note').value.trim();
+  if(reasons.length===0){alert('請至少選擇一個考量類型');return;}
+  try{
+    await sb('/human_insights',{method:'POST',prefer:'return=minimal',
+      body:JSON.stringify({...pendingInsightData,winner:'human',
+        reasons:JSON.stringify(reasons),note:note||null})});
+    document.getElementById('human-insight-modal').style.display='none';
+    pendingInsightData=null;
+    // 洞察也觸發重訓，讓人工偏好影響未來係數
+    setTimeout(()=>trainModel(),300);
+    alert('洞察已記錄！系統會參考你的判斷持續改善。');
+  }catch(e){
+    // human_insights 表尚未建立時提示
+    alert('儲存失敗：請先在 Supabase 建立 human_insights 資料表。 ' + e.message);
+  }
+}
+
+// ===== 異常 =====
+// ★ 清除全部待確認假異常（三通路匯入前遺留的門市假異常）
+async function clearAllAnomalies(){
+  if(!confirm('確定清除所有待確認異常？\n（適用於三通路資料匯入後，舊有門市假異常的清除）')) return;
+  try{
+    const items=await sb('/anomalies?status=eq.pending&select=id');
+    if(!items||items.length===0){alert('目前沒有待確認異常');return;}
+    const ids=items.map(a=>a.id);
+    const BATCH=100;
+    for(let i=0;i<ids.length;i+=BATCH){
+      await sb(`/anomalies?id=in.(${ids.slice(i,i+BATCH).join(',')})`,{method:'DELETE',prefer:'return=minimal'});
+    }
+    alert(`已清除 ${ids.length} 筆異常紀錄`);
+    loadAnomalies();
+  }catch(e){alert('清除失敗：'+e.message);}
+}
+
+async function loadAnomalies(silent=false){
+  try{
+    const items=await sb('/anomalies?status=eq.pending&select=*,actuals(year,period,item_name,sku,actual_total,prediction_id)&order=created_at.desc');
+
+    // 更新 badge（以品項數計，不是門市數）
+    const badge=document.getElementById('anomaly-badge');
+    const tsEl=document.getElementById('anomaly-last-update');
+    if(tsEl){const now=new Date();tsEl.textContent=`上次更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;}
+    const countEl=document.getElementById('anomaly-item-count');
+    if(countEl){
+      const gc=items.length>0?Object.keys(
+        items.reduce((acc,a)=>{const k=`${a.actuals?.year}|${a.actuals?.period}|${a.actuals?.item_name}`;acc[k]=1;return acc;},{})
+      ).length:0;
+      countEl.textContent=gc>0?`${gc} 個品項、${items.length} 筆門市異常待確認`:'';
+    }
+
+    const el=document.getElementById('anomaly-list');
+    if(!el)return;
+
+    if(items.length===0){
+      if(badge){badge.style.display='none';}
+      el.innerHTML='<div class="loading">目前無待確認異常 ✅</div>';
+      return;
+    }
+
+    // ── 依品項分群（year+period+item_name）──
+    const groups={};
+    items.forEach(a=>{
+      const key=`${a.actuals?.year}|${a.actuals?.period}|${a.actuals?.item_name}`;
+      if(!groups[key])groups[key]={
+        year:a.actuals?.year, period:a.actuals?.period,
+        item_name:a.actuals?.item_name, sku:a.actuals?.sku,
+        actual_total:parseFloat(a.actuals?.actual_total)||0,
+        prediction_id:a.actuals?.prediction_id,
+        pred_total:0,  // 從 predictions 取得，下面補充
+        anomalies:[]
+      };
+      groups[key].anomalies.push(a);
+    });
+
+    // badge 以品項組數計（讓用戶知道有幾個品項要處理）
+    const groupCount=Object.keys(groups).length;
+    if(badge){
+      badge.textContent=groupCount;
+      badge.style.display='inline';
+      badge.title=`${groupCount} 個品項待確認（共 ${items.length} 筆門市異常）`;
+    }
+
+    // ── 補充各品項的 pred_total（從 predictions 查詢）──
+    const predIds=[...new Set(Object.values(groups).map(g=>g.prediction_id).filter(Boolean))];
+    if(predIds.length>0){
+      try{
+        const predRows=await sb(`/predictions?id=in.(${predIds.join(',')})&select=id,pred_total`);
+        predRows.forEach(p=>{
+          Object.values(groups).forEach(g=>{
+            if(g.prediction_id===p.id) g.pred_total=parseFloat(p.pred_total)||0;
+          });
+        });
+      }catch(e){}
+    }
+
+    // ── 判斷普遍性 vs 單店性 ──
+    // 取得各品項的開幕門市數（只算已開幕的店）
+    function getOpenStoreCount(year){
+      return STORES.filter(s=>{
+        const opened=STORE_OPEN[s];
+        if(!opened)return false;
+        const [oy,om]=opened.split('-').map(Number);
+        return oy<year||(oy===year);
+      }).length;
+    }
+
+    let html='';
+    Object.values(groups).forEach(g=>{
+      const anomalyCount=g.anomalies.length;
+      const openCount=getOpenStoreCount(parseInt(g.year)||2026);
+      const isGlobal=anomalyCount>=(settings.globalThreshold||3); // 達閾值視為普遍性異常
+
+      // 計算整體偏差
+      const totalPred=g.anomalies.reduce((a,x)=>a+parseFloat(x.predicted||0),0);
+      const totalActual=g.anomalies.reduce((a,x)=>a+parseFloat(x.actual||0),0);
+      const overallDiff=totalPred>0?Math.round((totalActual-totalPred)/totalPred*100):0;
+      const allIds=g.anomalies.map(a=>a.id);
+
+      const badgeColor=Math.abs(overallDiff)>50?'badge-red':overallDiff>0?'badge-yellow':'badge-blue';
+
+      if(isGlobal){
+        // ── 普遍性：合併一張卡片 ──
+        // 找出正常門市（沒有異常的）
+        const abnormalStores=g.anomalies.map(a=>a.store_name);
+        const normalStores=STORES.filter(s=>!abnormalStores.includes(s)&&STORE_OPEN[s]);
+
+        html+=`<div class="anomaly-card" style="border-color:#E8A000">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div>
+              <span style="font-weight:500">${g.year} ${g.period}</span>
+              <span style="font-size:13px;color:#854F0B;margin-left:8px;font-weight:500">${g.item_name||''}</span>
+              <span class="badge badge-yellow" style="margin-left:8px;font-size:10px">普遍性異常</span>
+            </div>
+            <span class="badge ${badgeColor}">${overallDiff>0?'+':''}${overallDiff}%</span>
+          </div>
+          <div style="font-size:13px;margin-bottom:6px;color:#555">
+            <strong>${anomalyCount}</strong> 家門市偏差超過閾值（共 ${openCount} 家開幕門市）
+            ${g.actual_total>0
+              ? `· 全品項預估 <strong>${Math.round(g.pred_total||0)}</strong> 件，實際 <strong>${Math.round(g.actual_total)}</strong> 件`
+              : `· 異常門市預估合計 <strong>${Math.round(totalPred)}</strong> 件，實際 <strong>${Math.round(totalActual)}</strong> 件`}
+          </div>
+          ${normalStores.length>0?`<div style="font-size:11px;color:#888;margin-bottom:8px">正常門市：${normalStores.join('、')}</div>`:''}
+          <div style="font-size:11px;color:#aaa;margin-bottom:10px">異常門市：${abnormalStores.join('、')}</div>
+          <div style="font-size:12px;color:#854F0B;margin-bottom:8px;font-weight:500">這次偏差是外部特殊原因嗎？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn btn-sm" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'typhoon',true)" title="排除學習">⛈ 颱風/停班</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'shortage',true)" title="排除學習">📦 缺貨/供應問題</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'stockout',true)" title="排除學習，標記為需求下限">🛒 備貨不足/售罄</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'viral',true)" title="排除學習">🔥 非計劃性爆紅</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'food_safety',true)" title="排除學習">⚠️ 食安/外部衝擊</button>
+            <button class="btn btn-sm btn-primary" onclick="resolveAnomalyGroupWithNote(${JSON.stringify(allIds)},'normal',false)" title="納入學習，系統自動分析">✓ 正常，系統自動分析</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="text" id="note-${g.year}-${g.period}-${(g.item_name||'').substring(0,4)}"
+              placeholder="補充說明（選填）：網紅推薦、食安事件、特殊促銷..."
+              style="flex:1;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px">
+          </div>
+        </div>`;
+      } else {
+        // ── 單店性：逐筆顯示 ──
+        html+=g.anomalies.map(a=>`<div class="anomaly-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div>
+              <span style="font-weight:500">${a.actuals?.year||''} ${a.actuals?.period||''}</span>
+              <span style="font-size:13px;color:#854F0B;margin-left:8px">${a.actuals?.item_name||''}</span>
+              <span class="badge badge-blue" style="margin-left:8px;font-size:10px">單店異常</span>
+            </div>
+            <span class="badge ${Math.abs(a.deviation_pct)>50?'badge-red':a.deviation_pct>0?'badge-yellow':'badge-blue'}">${a.deviation_pct>0?'+':''}${a.deviation_pct}%</span>
+          </div>
+          <div style="font-size:13px;margin-bottom:10px">
+            <strong>${a.store_name}</strong> · 預估 <strong>${Math.round(a.predicted)}</strong> 件，實際 <strong>${Math.round(a.actual)}</strong> 件
+          </div>
+          <div style="font-size:12px;color:#854F0B;margin-bottom:6px;font-weight:500">這次偏差是外部特殊原因嗎？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn btn-sm" onclick="resolveAnomalyWithNote(${a.id},'typhoon',true)" title="排除學習">⛈ 颱風/停班</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyWithNote(${a.id},'shortage',true)" title="排除學習">📦 缺貨</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyWithNote(${a.id},'stockout',true)" title="排除學習，標記需求下限">🛒 備貨不足/售罄</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyWithNote(${a.id},'viral',true)" title="排除學習">🔥 非計劃性爆紅</button>
+            <button class="btn btn-sm" onclick="resolveAnomalyWithNote(${a.id},'food_safety',true)" title="排除學習">⚠️ 食安/衝擊</button>
+            <button class="btn btn-sm btn-primary" onclick="resolveAnomalyWithNote(${a.id},'normal',false)" title="納入學習">✓ 正常，系統分析</button>
+          </div>
+          <input type="text" id="snote-${a.id}"
+            placeholder="補充說明（選填）..."
+            style="width:100%;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;margin-bottom:2px">
+        </div>`).join('');
+      }
+    });
+    el.innerHTML=html;
+  }catch(e){
+    if(!silent) document.getElementById('anomaly-list').innerHTML=`<div class="loading">載入失敗：${e.message}</div>`;
+  }
+}
+
+// ── 核心：執行異常解決（單筆）──
+async function resolveAnomaly(id, type, shouldExclude, note=''){
+  try{
+    await sb(`/anomalies?id=eq.${id}`,{method:'PATCH',
+      body:JSON.stringify({status:'resolved',anomaly_type:type,note:note||type}),prefer:'return=minimal'});
+    if(shouldExclude){
+      const [anomaly]=await sb(`/anomalies?id=eq.${id}&select=actuals_id`);
+      if(anomaly){
+        const [act]=await sb(`/actuals?id=eq.${anomaly.actuals_id}&select=year,period,item_name`);
+        if(act){
+          const patch={exclude_learning:true};
+          // 售罄特殊標記：納入學習但標記為需求下限，預估時會上調
+          if(type==='stockout'){
+            patch.exclude_learning=false;  // 不排除，但標記
+            patch.is_stockout=true;        // 需要在 sales_history 加此欄位
+          }
+          await sb(`/sales_history?year=eq.${act.year}&period=eq.${encodeURIComponent(act.period)}&item_name=eq.${encodeURIComponent(act.item_name)}`,{
+            method:'PATCH',body:JSON.stringify(patch),prefer:'return=minimal'});
+          historyCache=null;history2yCache=null;
+        }
+      }
+    }
+  }catch(e){throw e;}
+}
+
+// 帶文字輸入的單筆解決
+async function resolveAnomalyWithNote(id, type, shouldExclude){
+  const noteEl=document.getElementById(`snote-${id}`);
+  const note=(noteEl?noteEl.value.trim():'')||type;
+  try{
+    await resolveAnomaly(id, type, shouldExclude, note);
+    if(!shouldExclude) autoAnalyzeAnomaly(id); // 正常→系統自動分析
+    loadAnomalies();
+    setTimeout(()=>trainModel(),500);
+  }catch(e){alert('更新失敗：'+e.message);}
+}
+
+// 帶文字輸入的批次解決
+async function resolveAnomalyGroupWithNote(ids, type, shouldExclude){
+  // 找對應的 note 輸入框（用第一筆的 anomaly 資訊定位）
+  let note = type;
+  try{
+    const [first]=await sb(`/anomalies?id=eq.${ids[0]}&select=actuals_id`);
+    if(first){
+      const [act]=await sb(`/actuals?id=eq.${first.actuals_id}&select=year,period,item_name`);
+      if(act){
+        const noteKey=`note-${act.year}-${act.period}-${String(act.item_name||'').substring(0,4)}`;
+        const noteEl=document.getElementById(noteKey);
+        if(noteEl&&noteEl.value.trim()) note=noteEl.value.trim();
+      }
+    }
+  }catch(e){}
+
+  try{
+    for(const id of ids){
+      await resolveAnomaly(id, type, shouldExclude, note);
+    }
+    if(!shouldExclude) autoAnalyzeAnomalyGroup(ids); // 正常→系統自動分析
+    loadAnomalies();
+    setTimeout(()=>trainModel(),500);
+  }catch(e){alert('更新失敗：'+e.message);}
+}
+
+// ── 系統自動分析偏差原因 ──
+async function autoAnalyzeAnomaly(anomalyId){
+  try{
+    const [an]=await sb(`/anomalies?id=eq.${anomalyId}&select=*,actuals(year,period,item_name,sku,actual_total,prediction_id)`);
+    if(!an||!an.actuals?.prediction_id) return;
+    await analyzeAndAnnotate(an.actuals.prediction_id, an.actuals, an);
+  }catch(e){}
+}
+
+async function autoAnalyzeAnomalyGroup(ids){
+  if(!ids||!ids.length) return;
+  try{
+    const [an]=await sb(`/anomalies?id=eq.${ids[0]}&select=actuals_id,actuals(year,period,item_name,sku,actual_total,prediction_id)`);
+    if(!an||!an.actuals?.prediction_id) return;
+    await analyzeAndAnnotate(an.actuals.prediction_id, an.actuals, an);
+  }catch(e){}
+}
+
+// 分析預估偏差原因並寫入 predictions.analysis_note
+async function analyzeAndAnnotate(predId, actuals, anomaly){
+  try{
+    const [pred]=await sb(`/predictions?id=eq.${predId}&select=*`);
+    if(!pred) return;
+
+    const actual=parseFloat(actuals.actual_total)||0;
+    const predicted=parseFloat(pred.pred_total)||0;
+    const systemPred=parseFloat(pred.system_total||pred.pred_total)||0;
+    if(!actual||!predicted) return;
+
+    const diffPct=Math.round((actual-predicted)/predicted*100);
+    const reasons=[];
+
+    // 1. 人工調整方向對不對
+    const wasAdj=pred.human_adjusted===true||pred.human_adjusted==='true';
+    if(wasAdj){
+      const adjDiff=Math.abs(actual-predicted)/actual;
+      const sysDiff=Math.abs(actual-systemPred)/actual;
+      if(adjDiff<sysDiff) reasons.push('人工調整方向正確，誤差優於系統');
+      else reasons.push('人工調整方向有誤，系統原始預估更準');
+    }
+
+    // 2. 查詢歷史資料，分析趨勢
+    const hist=await sb(`/sales_history?sku=eq.${encodeURIComponent(pred.sku||'')}&order=year.desc&limit=6&select=year,period,total`);
+    if(hist.length>=3){
+      const totals=hist.map(r=>parseFloat(r.total)||0).filter(v=>v>0);
+      // 近3次趨勢
+      const recent3=totals.slice(0,3);
+      const trend=(recent3[0]-recent3[recent3.length-1])/recent3[recent3.length-1]*100;
+      if(trend>20) reasons.push(`品項近期持續成長（近3次均值趨勢+${Math.round(trend)}%）`);
+      else if(trend<-20) reasons.push(`品項近期持續下滑（近3次均值趨勢${Math.round(trend)}%）`);
+    }
+
+    // 3. 價格變動分析
+    const priceDiff=pred.sale_price&&pred.original_price?
+      (parseFloat(pred.sale_price)-parseFloat(pred.original_price))/parseFloat(pred.original_price)*100:0;
+    if(Math.abs(priceDiff)>10) reasons.push(`售價${priceDiff>0?'上漲':'下降'}${Math.abs(Math.round(priceDiff))}%`);
+
+    // 4. 同期品項數
+    const samePeriodPreds=await sb(`/predictions?year=eq.${pred.year}&period=eq.${encodeURIComponent(pred.period)}&select=id`);
+    if(samePeriodPreds.length>8) reasons.push(`同期品項數多（${samePeriodPreds.length}品），注意力分散`);
+
+    // 整合分析結論
+    const direction=diffPct>0?'低估':'高估';
+    const note=[
+      `${direction}${Math.abs(diffPct)}%`,
+      ...reasons,
+      reasons.length===0?'原因不明，持續累積資料後自動修正':''
+    ].filter(Boolean).join('；');
+
+    // 寫回 predictions 表（需要先在 Supabase 加 analysis_note 欄位，若失敗靜默）
+    try{
+      await sb(`/predictions?id=eq.${predId}`,{
+        method:'PATCH',
+        body:JSON.stringify({analysis_note:note}),
+        prefer:'return=minimal'
+      });
+    }catch(e){}
+  }catch(e){}
+}
+
+
+// 對已回饋但尚未分析的預估補跑系統分析
+async function backfillAnalysis(){
+  try{
+    // 找有 actual_total 但 analysis_note 為空的預估
+    const preds=await sb('/predictions?select=id,year,period,item_name,sku,pred_total,system_total,human_adjusted,sale_price,original_price,discount_ratio,analysis_note&order=created_at.desc&limit=100');
+    const acts=await sb('/actuals?select=prediction_id,actual_total,id&limit=200');
+    const actMap={};
+    acts.forEach(a=>{actMap[a.prediction_id]={actual_total:a.actual_total,id:a.id};});
+
+    const toAnalyze=preds.filter(p=>actMap[p.id]&&!p.analysis_note);
+    if(toAnalyze.length===0) return;
+
+    for(const p of toAnalyze.slice(0,10)){ // 每次最多補10筆，避免過多請求
+      const act=actMap[p.id];
+      const fakeActuals={
+        year:p.year, period:p.period, item_name:p.item_name,
+        sku:p.sku, actual_total:act.actual_total,
+        prediction_id:p.id
+      };
+      const fakeAnomaly={predicted:p.pred_total, actual:act.actual_total};
+      await analyzeAndAnnotate(p.id, fakeActuals, fakeAnomaly);
+    }
+    // 補完後重新整理顯示
+    const currentPage=document.querySelector('.page.active');
+    if(currentPage&&currentPage.id==='page-predictions') searchPredictions();
+  }catch(e){}
+}
+
+// ===== AI 交接報告 =====
+async function exportHandover(){
+  const msgEl=document.getElementById('handover-msg');
+  msgEl.textContent='產出中...';
+  try{
+    // 1. 預估 vs 實際 + 異常原因
+    const preds=await sb('/predictions?select=id,year,period,item_name,sku,sale_price,discount_ratio,pred_total,system_total,human_adjusted,analysis_note&order=year.desc,period.desc&limit=300');
+    const acts=await sb('/actuals?select=prediction_id,actual_total&limit=500');
+    const anoms=await sb('/anomalies?select=actuals_id,anomaly_type,note,status&limit=500');
+    const insights=await sb('/human_insights?select=prediction_id,winner,reasons,note,improvement_pct&limit=200');
+
+    const actMap={};
+    acts.forEach(a=>actMap[a.prediction_id]=a.actual_total);
+    const anomMap={};
+    anoms.forEach(a=>anomMap[a.actuals_id]={type:a.anomaly_type,note:a.note,status:a.status});
+    const insightMap={};
+    insights.forEach(i=>insightMap[i.prediction_id]={winner:i.winner,reasons:i.reasons,note:i.note,improvement:i.improvement_pct});
+
+    // 2. 目前學習係數
+    const params=modelParams;
+
+    // 3. 組合 CSV
+    const rows=[['year','period','item_name','sku','sale_price','discount_ratio',
+      '系統預估','最終預估','人工調整','實際銷量','誤差pct',
+      '異常原因','異常備註','人工洞察勝者','洞察原因','洞察備註','系統分析']];
+
+    preds.forEach(p=>{
+      const actual=actMap[p.id];
+      const errPct=actual&&p.pred_total?Math.round((actual-p.pred_total)/p.pred_total*100):null;
+      // 找對應的 actuals_id（透過 anomalies）
+      const anom=Object.values(anomMap).find(a=>a) || {};
+      const ins=insightMap[p.id]||{};
+      rows.push([
+        p.year, p.period, p.item_name, p.sku,
+        p.sale_price, p.discount_ratio,
+        p.system_total||p.pred_total, p.pred_total,
+        p.human_adjusted?'是':'否',
+        actual!=null?actual:'',
+        errPct!=null?errPct+'%':'',
+        '','', // anomaly_type, note 需要透過 actuals 關聯，簡化處理
+        ins.winner||'', ins.reasons||'', ins.note||'',
+        p.analysis_note||''
+      ]);
+    });
+
+    // 4. 加入係數摘要
+    rows.push([]);
+    rows.push(['=== 目前學習係數 ===']);
+    rows.push(['品類係數','豬肉','牛肉','雞肉','海鮮','羊肉','其他']);
+    rows.push(['',
+      params.category?.豬肉||'',params.category?.牛肉||'',
+      params.category?.雞肉||'',params.category?.海鮮||'',
+      params.category?.羊肉||'',params.category?.其他||'']);
+    rows.push(['季節係數','春','夏','秋','冬','','']);
+    rows.push(['',
+      params.season?.春||'',params.season?.夏||'',
+      params.season?.秋||'',params.season?.冬||'','','']);
+    rows.push(['設定值','閾值%','最低觸發量','快閃倍數','樂觀係數','訓練樣本數','上次訓練']);
+    rows.push(['',
+      settings.threshold, settings.minQty,
+      settings.flash, settings.optimism,
+      params.sample_count||'',
+      params.trained_at?new Date(params.trained_at).toLocaleString('zh-TW'):''
+    ]);
+
+    // 5. 匯出 CSV
+    const csv=rows.map(r=>r.map(v=>{
+      const s=String(v==null?'':v);
+      if(s.includes(',') || s.includes('"')){ return '"'+s.replace(/"/g,'""')+'"'; }
+      return s;
+    }).join(',')).join('\r\n');
+
+    const bom='﻿'; // BOM for Excel UTF-8
+    const blob=new Blob([bom+csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`會員獨享平台交接報告_${new Date().toISOString().substring(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    msgEl.textContent=`✅ 報告已產出（${preds.length} 筆預估紀錄）。上傳給 Claude 即可開始討論優化。`;
+  }catch(e){
+    msgEl.textContent='產出失敗：'+e.message;
+  }
+}
+
+// ===== 預估紀錄查詢 =====
+async function searchPredictions(){
+  const q=(document.getElementById('pr-search').value||'').trim();
+  const yr=document.getElementById('pr-year').value;
+  const status=document.getElementById('pr-status').value;
+  const el=document.getElementById('pred-result');
+  el.innerHTML='<div class="loading">查詢中...</div>';
+  try{
+    // 查 predictions
+    let path='/predictions?select=id,year,period,item_name,sku,original_price,sale_price,discount_ratio,pred_total,system_total,human_adjusted,created_at,analysis_note&order=created_at.desc&limit=200';
+    if(yr) path+=`&year=eq.${yr}`;
+    if(q)  path+=`&or=(item_name.ilike.*${encodeURIComponent(q)}*,sku.ilike.*${encodeURIComponent(q)}*)`;
+    const preds = await sb(path);
+    if(preds.length===0){el.innerHTML='<div class="loading">查無預估紀錄</div>';return;}
+
+    // 查已有回饋的 prediction_id
+    const actuals = await sb('/actuals?select=prediction_id,actual_total&limit=500');
+    const actualMap = {};
+    actuals.forEach(a=>{ actualMap[a.prediction_id]=a.actual_total; });
+
+    // 狀態篩選
+    let filtered = preds;
+    if(status==='pending') filtered = preds.filter(p=>!actualMap[p.id]);
+    if(status==='done')    filtered = preds.filter(p=> actualMap[p.id]);
+    if(filtered.length===0){el.innerHTML='<div class="loading">查無符合條件的紀錄</div>';return;}
+
+    // 去重：同 sku+year+period 只保留最新一筆（id 最大）
+    const dedupMap={};
+    filtered.forEach(p=>{
+      const key=`${p.sku||p.item_name}|${p.year}|${p.period}`;
+      if(!dedupMap[key]||p.id>dedupMap[key].id) dedupMap[key]=p;
+    });
+    const deduped=Object.values(dedupMap);
+
+    // 依活動區間分群
+    const groups={};
+    deduped.forEach(p=>{
+      const key=`${p.year}|${p.period}`;
+      if(!groups[key])groups[key]={year:p.year,period:p.period,items:[]};
+      groups[key].items.push(p);
+    });
+
+    let html='';
+    Object.values(groups).forEach(g=>{
+      const doneCount=g.items.filter(p=>actualMap[p.id]).length;
+      const totalPred=g.items.reduce((a,p)=>a+(parseFloat(p.pred_total)||0),0);
+      html+=`<div class="result-group" style="margin-bottom:16px">
+        <div class="result-group-header">
+          <span style="font-weight:500">${g.year} · ${g.period||'（區間未填）'}</span>
+          <span style="font-size:13px;color:#888">${g.items.length} 品項　總預估 <strong>${Math.round(totalPred).toLocaleString()}</strong> 件
+            <span class="badge ${doneCount===g.items.length?'badge-green':doneCount>0?'badge-yellow':'badge-blue'}" style="margin-left:8px">
+              ${doneCount===g.items.length?'全部已回饋':doneCount>0?`${doneCount}/${g.items.length} 已回饋`:'待回饋'}
+            </span>
+          </span>
+        </div>
+        <div style="overflow-x:auto">
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <thead><tr style="background:#f8f8f8">
+            <th style="padding:6px 8px;text-align:left;border-bottom:2px solid #eee;min-width:120px">品項</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee">原價</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee">售價</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee">折扣</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee;background:#eef6ee">系統預估</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee;background:#fff8e6">最終預估</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee;background:#e8f4ff">實際銷量</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee">準確度</th>
+            <th style="padding:6px 8px;text-align:center;border-bottom:2px solid #eee">狀態</th>
+            <th style="padding:6px 8px;text-align:left;border-bottom:2px solid #eee;min-width:160px">系統分析</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:2px solid #eee">儲存時間</th>
+          </tr></thead>
+          <tbody>
+            ${g.items.map(p=>{
+              const actual=actualMap[p.id];
+              const sysTot=parseFloat(p.system_total||p.pred_total)||0;
+              const finalTot=parseFloat(p.pred_total)||0;
+              const wasAdj=p.human_adjusted===true||p.human_adjusted==='true';
+              const accPct=actual&&finalTot>0?Math.round((1-Math.abs(actual-finalTot)/actual)*100):null;
+              const accColor=accPct===null?'#aaa':accPct>=85?'#375623':accPct>=70?'#854F0B':'#A32D2D';
+              const dt=new Date(p.created_at);
+              const dtStr=`${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,'0')}`;
+              return`<tr style="border-bottom:1px solid #f0f0f0">
+                <td style="padding:7px 8px">
+                  <div style="font-weight:500">${p.item_name||''}</div>
+                  <div style="font-size:10px;color:#aaa">${p.sku||''}</div>
+                </td>
+                <td style="padding:7px 8px;text-align:right">${p.original_price||''}</td>
+                <td style="padding:7px 8px;text-align:right;font-weight:500">${p.sale_price||''}</td>
+                <td style="padding:7px 8px;text-align:right">${p.discount_ratio?Math.round(p.discount_ratio*100)+'%':''}</td>
+                <td style="padding:7px 8px;text-align:right;background:#f4fbf4">${sysTot>0?Math.round(sysTot):'—'}</td>
+                <td style="padding:7px 8px;text-align:right;background:#fffdf0;font-weight:500">
+                  ${Math.round(finalTot)}
+                  ${wasAdj?`<div style="font-size:10px;color:#854F0B">✏️人工調整</div>`:''}
+                </td>
+                <td style="padding:7px 8px;text-align:right;background:#f0f7ff;font-weight:500">
+                  ${actual!=null?Math.round(actual):'—'}
+                </td>
+                <td style="padding:7px 8px;text-align:right;font-weight:500;color:${accColor}">
+                  ${accPct!==null?accPct+'%':'—'}
+                </td>
+                <td style="padding:7px 8px;text-align:center">
+                  <span class="badge ${actual!=null?'badge-green':'badge-blue'}">${actual!=null?'已回饋':'待回饋'}</span>
+                </td>
+                <td style="padding:7px 8px;font-size:11px;color:#555;max-width:180px;line-height:1.5">
+                  ${p.analysis_note
+                    ? p.analysis_note.split('；').map(s=>
+                        s.includes('低估')||s.includes('高估')
+                          ? '<span style="font-weight:500;color:'+(s.includes('低估')?'#A32D2D':'#854F0B')+'">'+s+'</span>'
+                          : s.includes('正確')||s.includes('成長')
+                          ? '<span style="color:#375623">'+s+'</span>'
+                          : '<span style="color:#888">'+s+'</span>'
+                      ).join('<br>')
+                    : actual!=null
+                      ? '<span style="color:#ccc;font-size:10px">待分析</span>'
+                      : ''}
+                </td>
+                <td style="padding:7px 8px;text-align:right;color:#aaa;font-size:11px">${dtStr}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+        </div>
+      </div>`;
+    });
+    el.innerHTML=`<div style="font-size:12px;color:#aaa;margin-bottom:8px">共 ${deduped.length} 筆預估紀錄</div>`+html;
+  }catch(e){
+    el.innerHTML=`<div class="alert alert-yellow">查詢失敗：${e.message}</div>`;
+  }
+}
+
+// ===== 歷史查詢：tab 切換 =====
+function switchHistoryTab(tab, el){
+  document.querySelectorAll('#page-history .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('hview-item').style.display   = tab==='item'   ? '' : 'none';
+  document.getElementById('hview-period').style.display = tab==='period' ? '' : 'none';
+  if(tab==='period') loadRecentPeriods();
+}
+
+// 載入最近的活動區間快捷按鈕
+let recentPeriodsLoaded=false;
+async function loadRecentPeriods(){
+  if(recentPeriodsLoaded) return;
+  const el=document.getElementById('hp-recent-periods');
+  if(!el) return;
+  try{
+    // 取最近30個不重複的 year+period
+    const rows=await sb('/sales_history?select=year,period&order=year.desc&limit=500');
+    const seen=new Set();
+    const periods=[];
+    rows.forEach(r=>{
+      const k=`${r.year}|${r.period}`;
+      if(!seen.has(k)&&r.period){seen.add(k);periods.push({year:r.year,period:r.period});}
+    });
+    // 排序：先按年份降序，再按活動開始月/日降序
+    periods.sort((a,b)=>{
+      if(b.year!==a.year) return b.year-a.year;
+      const getStart=p=>{
+        const m=String(p.period||'').match(/(\d+)\/(\d+)/);
+        return m?parseInt(m[1])*100+parseInt(m[2]):0;
+      };
+      return getStart(b)-getStart(a);
+    });
+    const recent=periods.slice(0,24);
+    el.innerHTML=recent.map(p=>`
+      <button class="btn btn-sm" style="font-size:11px" onclick="quickPickPeriod('${p.year}','${p.period}')">
+        ${p.year} ${p.period}
+      </button>`).join('');
+    recentPeriodsLoaded=true;
+  }catch(e){el.innerHTML='<span style="font-size:12px;color:#aaa">載入失敗</span>';}
+}
+
+function quickPickPeriod(year, period){
+  document.getElementById('hp-year').value=year;
+  document.getElementById('hp-period').value=period;
+  searchHistoryByPeriod();
+}
+
+// 區間視角搜尋
+async function searchHistoryByPeriod(){
+  const yr=document.getElementById('hp-year').value;
+  const period=document.getElementById('hp-period').value.trim();
+  const el=document.getElementById('history-period-result');
+  if(!period){el.innerHTML='<div class="loading">請輸入活動區間</div>';return;}
+  el.innerHTML='<div class="loading">搜尋中...</div>';
+  try{
+    // 搜尋符合的活動區間（支援模糊，例如只輸入 4/6）
+    // 判斷是否為完整區間（含「-」）→ 精確比對；只輸入月份 → 模糊比對
+    const isFullPeriod=period.includes('-');
+    const periodFilter=isFullPeriod
+      ? `period=eq.${encodeURIComponent(period)}`
+      : `period=ilike.*${encodeURIComponent(period)}*`;
+    let path=`/sales_history?select=year,period,sku,item_name,original_price,sale_price,discount_ratio,total&year=eq.${yr}&${periodFilter}&order=total.desc&limit=200`;
+    const rows=await sb(path);
+    if(rows.length===0){el.innerHTML='<div class="loading">查無結果</div>';return;}
+
+    // 計算匯總
+    const totalQty=rows.reduce((a,r)=>a+(parseFloat(r.total)||0),0);
+    const totalAmt=rows.reduce((a,r)=>a+(parseFloat(r.total)||0)*(parseFloat(r.sale_price)||0),0);
+
+    // 依區間分群（可能有快閃+主活動不同區間）
+    const groups={};
+    rows.forEach(r=>{
+      if(!groups[r.period])groups[r.period]={period:r.period,items:[],total:0};
+      groups[r.period].items.push(r);
+      groups[r.period].total+=(parseFloat(r.total)||0);
+    });
+
+    let html=`<div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="metric" style="flex:1;min-width:100px"><div class="metric-val">${rows.length}</div><div class="metric-label">品項數</div></div>
+      <div class="metric" style="flex:1;min-width:100px"><div class="metric-val">${Math.round(totalQty).toLocaleString()}</div><div class="metric-label">總銷售量（件）</div></div>
+      <div class="metric" style="flex:1;min-width:100px"><div class="metric-val">$${Math.round(totalAmt/10000)}萬</div><div class="metric-label">總銷售額</div></div>
+    </div>`;
+
+    Object.values(groups).forEach(g=>{
+      html+=`<div style="margin-bottom:16px">
+        <div style="font-weight:500;font-size:13px;color:#1a1a1a;margin-bottom:6px;padding:6px 10px;background:#f8f8f8;border-radius:6px;display:flex;justify-content:space-between">
+          <span>${yr} · ${g.period}</span>
+          <span style="color:#888">${g.items.length} 品項　合計 <strong>${Math.round(g.total).toLocaleString()}</strong> 件</span>
+        </div>
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <thead><tr style="background:#fafafa">
+            <th style="padding:6px 8px;text-align:left;border-bottom:1px solid #eee;font-weight:500;color:#888">品項</th>
+            <th style="padding:6px 8px;text-align:left;border-bottom:1px solid #eee;font-weight:500;color:#888">料號</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:1px solid #eee;font-weight:500;color:#888">原價</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:1px solid #eee;font-weight:500;color:#888">售價</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:1px solid #eee;font-weight:500;color:#888">折扣</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:1px solid #eee;font-weight:500;color:#888">銷售量</th>
+            <th style="padding:6px 8px;text-align:right;border-bottom:1px solid #eee;font-weight:500;color:#888">銷售額</th>
+          </tr></thead>
+          <tbody>
+            ${g.items.map((r,i)=>`<tr style="border-bottom:1px solid #f5f5f5;background:${i%2===1?'#fafafa':'#fff'}">
+              <td style="padding:7px 8px;font-weight:500">${r.item_name||''}</td>
+              <td style="padding:7px 8px;color:#aaa;font-size:11px">${r.sku||'—'}</td>
+              <td style="padding:7px 8px;text-align:right">${r.original_price||''}</td>
+              <td style="padding:7px 8px;text-align:right;font-weight:500">${r.sale_price||''}</td>
+              <td style="padding:7px 8px;text-align:right">${r.discount_ratio?Math.round(r.discount_ratio*100)+'%':''}</td>
+              <td style="padding:7px 8px;text-align:right;font-weight:600;color:#185FA5">${Math.round(r.total||0).toLocaleString()}</td>
+              <td style="padding:7px 8px;text-align:right;color:#555">${r.sale_price&&r.total?'$'+(Math.round(r.sale_price*r.total)).toLocaleString():''}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    });
+    el.innerHTML=html;
+  }catch(e){el.innerHTML=`<div class="loading">搜尋失敗：${e.message}</div>`;}
+}
+
+// ===== 歷史查詢 =====
+async function searchHistory(){
+  const q=document.getElementById('h-search').value.trim();
+  const yr=document.getElementById('h-year').value;
+  const el=document.getElementById('history-result');
+  if(!q&&!yr){el.innerHTML='<div class="loading">請輸入搜尋條件</div>';return;}
+  el.innerHTML='<div class="loading">搜尋中...</div>';
+  try{
+    let path='/sales_history?select=year,period,sku,item_name,original_price,sale_price,discount_ratio,ch_cs,ch_web,ch_retail,total&order=year.asc,period.asc&limit=200';
+    if(q)path+=`&or=(item_name.ilike.*${encodeURIComponent(q)}*,sku.ilike.*${encodeURIComponent(q)}*)`;
+    if(yr)path+=`&year=eq.${yr}`;
+    const rows=await sb(path);
+    if(rows.length===0){el.innerHTML='<div class="loading">查無結果</div>';return;}
+    el.innerHTML=`<div style="font-size:12px;color:#aaa;margin-bottom:8px">共 ${rows.length} 筆</div>
+    <table><thead><tr>
+      <th style="width:48px">年份</th>
+      <th style="width:120px">活動區間</th>
+      <th>品項</th>
+      <th style="width:48px;text-align:right">原價</th>
+      <th style="width:48px;text-align:right">售價</th>
+      <th style="width:44px;text-align:right">折扣</th>
+      <th style="width:52px;text-align:right">客服</th>
+      <th style="width:52px;text-align:right">網路</th>
+      <th style="width:52px;text-align:right">零售</th>
+      <th style="width:60px;text-align:right;font-weight:600">總計</th>
+    </tr></thead><tbody>`
+    +rows.map(r=>{
+      const hasChannel=(r.ch_cs||0)+(r.ch_web||0)+(r.ch_retail||0)>0;
+      return `<tr>
+        <td>${r.year||''}</td>
+        <td style="font-size:12px">${r.period||''}</td>
+        <td style="font-weight:500">${r.item_name||''}</td>
+        <td style="text-align:right">${r.original_price||''}</td>
+        <td style="text-align:right">${r.sale_price||''}</td>
+        <td style="text-align:right">${r.discount_ratio?Math.round(r.discount_ratio*100)+'%':''}</td>
+        <td style="text-align:right;color:${hasChannel?'#1a1a1a':'#ccc'}">${hasChannel?Math.round(r.ch_cs||0):'-'}</td>
+        <td style="text-align:right;color:${hasChannel?'#1a1a1a':'#ccc'}">${hasChannel?Math.round(r.ch_web||0):'-'}</td>
+        <td style="text-align:right;color:${hasChannel?'#1a1a1a':'#ccc'}">${hasChannel?Math.round(r.ch_retail||0):'-'}</td>
+        <td style="text-align:right;font-weight:600">${Math.round(r.total||0)}</td>
+      </tr>`;}).join('')
+    +'</tbody></table>';
+  }catch(e){el.innerHTML=`<div class="loading">搜尋失敗：${e.message}</div>`;}
+}
+
+// ===== 假日 =====
+async function syncHolidays(){
+  document.getElementById('calendar-content').innerHTML='<div class="loading">同步中...</div>';
+  try{
+    const years=[2023,2024,2025,2026];let all=[];
+    for(const y of years){const res=await fetch(`https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/${y}.json`);if(res.ok){const d=await res.json();all=all.concat(d);}}
+    if(all.length>0){
+      const recs=all.map(h=>({date:h.date,name:h.description||'',is_holiday:h.isHoliday,is_workday:!h.isHoliday,holiday_category:h.holidayCategory||''}));
+      for(let i=0;i<recs.length;i+=100)
+        await sb('/holidays',{method:'POST',body:JSON.stringify(recs.slice(i,i+100)),prefer:'resolution=merge-duplicates,return=minimal',headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+      alert(`同步完成！共 ${recs.length} 筆假日資料。`);loadCalendar('upcoming');
+    }
+  }catch(e){alert('同步失敗：'+e.message);}
+}
+
+async function loadCalendar(mode){
+  const el=document.getElementById('calendar-content');
+  el.innerHTML='<div class="loading">載入中...</div>';
+  try{
+    const today=new Date().toISOString().split('T')[0];
+    let path;
+    if(mode==='upcoming'){const end=new Date();end.setDate(end.getDate()+90);path=`/holidays?date=gte.${today}&date=lte.${end.toISOString().split('T')[0]}&is_holiday=eq.true&select=date,name&order=date&limit=30`;}
+    else{const now=new Date();const ms=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;const me=new Date(now.getFullYear(),now.getMonth()+1,0).toISOString().split('T')[0];path=`/holidays?date=gte.${ms}&date=lte.${me}&is_holiday=eq.true&select=date,name&order=date`;}
+    const hols=await sb(path);
+    if(hols.length===0){el.innerHTML='<div class="loading">無假日資料，請點「同步政府假日資料」</div>';return;}
+    el.innerHTML=hols.map(h=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f0"><span style="font-weight:500;min-width:100px">${h.date}</span><span class="holiday-tag">${h.name}</span></div>`).join('');
+  }catch(e){el.innerHTML=`<div class="loading">載入失敗：${e.message}</div>`;}
+}
+
+function calTab(mode,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');loadCalendar(mode);}
+
+// ===== 特殊事件 =====
+async function loadEvents(){
+  try{
+    const evs=await sb('/events?select=*&order=event_date.desc&limit=30');
+    const el=document.getElementById('events-list');
+    if(evs.length===0){el.innerHTML='<div class="loading">尚無事件紀錄</div>';return;}
+    const tm={typhoon:'颱風停班',promo:'全店促銷',viral:'品項爆紅',shortage:'缺貨',other:'其他'};
+    el.innerHTML=`<table><thead><tr><th>日期</th><th>事件</th><th>類型</th><th>影響門市</th></tr></thead><tbody>`
+    +evs.map(e=>`<tr><td>${e.event_date||''}</td><td style="font-weight:500">${e.event_name||''}</td><td><span class="badge badge-yellow">${tm[e.event_type]||e.event_type}</span></td><td style="color:#888">${e.affected_stores||''}</td></tr>`).join('')
+    +'</tbody></table>';
+  }catch(e){document.getElementById('events-list').innerHTML=`<div class="loading">載入失敗：${e.message}</div>`;}
+}
+
+async function addEvent(){
+  const d={event_date:document.getElementById('ev-date').value,event_name:document.getElementById('ev-name').value,event_type:document.getElementById('ev-type').value,affected_stores:document.getElementById('ev-stores').value,note:document.getElementById('ev-note').value};
+  if(!d.event_date||!d.event_name){alert('請填日期和事件名稱');return;}
+  try{await sb('/events',{method:'POST',body:JSON.stringify(d),prefer:'return=minimal'});document.getElementById('ev-msg').textContent='事件已記錄';document.getElementById('ev-msg').style.color='#3B6D11';loadEvents();}
+  catch(e){alert('失敗：'+e.message);}
+}
+
+// ===== 設定 =====
+function saveSettings(){
+  settings.threshold=parseFloat(document.getElementById('cfg-threshold').value)||40;
+  settings.minQty=parseFloat(document.getElementById('cfg-min-qty').value)||20;
+  settings.globalThreshold=parseFloat(document.getElementById('cfg-global-threshold').value)||3;
+  settings.growth=1+(parseFloat(document.getElementById('cfg-growth').value)||0)/100;
+  settings.flash=parseFloat(document.getElementById('cfg-flash').value)||1.45;
+  settings.optimism=parseFloat(document.getElementById('cfg-optimism').value)||1.10;
+  document.getElementById('cfg-msg').textContent='設定已儲存';
+}
+
+function renderStoreTable(){
+  document.getElementById('store-table').innerHTML=
+    `<tr><td style="font-weight:500">客服</td><td>2023起</td><td>三通路</td><td><span class="badge badge-green">資料充足</span></td></tr>`+
+    `<tr><td style="font-weight:500">網路</td><td>2023起</td><td>三通路</td><td><span class="badge badge-green">資料充足</span></td></tr>`+
+    `<tr><td style="font-weight:500">零售</td><td>2023起</td><td>三通路</td><td><span class="badge badge-green">資料充足</span></td></tr>`;
+}
+
+// SheetJS 已在 <head> 靜態載入
+
+checkConn();
+// 啟動時載入學習模型
+loadModelParams();
+// 預設新增一列
+addRow();
+
+// 選單收合
+let sidebarOpen=true;
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed',!sidebarOpen);
+  document.getElementById('toggle-btn').textContent=sidebarOpen?'◀':'▶';
+  document.getElementById('toggle-btn').title=sidebarOpen?'收合選單':'展開選單';
+}
+
+// 清除快取（資料庫更新後可手動呼叫）
+function clearCache(){historyCache=null;history2yCache=null;}
+</script>
+</body>
+</html>
